@@ -1,0 +1,4142 @@
+{
+  "scope": "synthetic daily fixtures; full contest Kafka/Flink/HMM/MySQL/ClickHouse/Redis stack",
+  "runtime": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "synthetic": true,
+  "paid_calls": 0,
+  "series": 128,
+  "days": 800,
+  "parquet_row_group_rows": 1024,
+  "observations": 102400,
+  "requested_rate": 10000,
+  "minimum_steady_seconds": 60,
+  "kafka_batch_size": 128,
+  "kafka_retention_mib": 1024,
+  "flink_buffer_timeout_ms": 1,
+  "flink_parallel_days": true,
+  "flink_keyed_parallelism": 8,
+  "split_compiled_inference": true,
+  "flink_process_memory_mib": 12288,
+  "feature_transaction_windows": 16,
+  "compress_feature_windows": false,
+  "external_materializer": true,
+  "asset_partitions": 8,
+  "feature_writers": 8,
+  "feature_writer_mode": "process",
+  "arrow_publisher": true,
+  "parallel_publisher": true,
+  "observation_compression": "lz4",
+  "native_replay_kafka": true,
+  "feature_compression": "lz4",
+  "direct_columnar": true,
+  "columnar_rowbinary": true,
+  "publisher_commit_rows": 4000,
+  "samples": [
+    {
+      "seconds": 0.47980867300066166,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 1.4890931420013658,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 2.4975980020026327,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 3.50603404100184,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 4.5176959920027,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 5.528428770001483,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 6.536601891002647,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 7.5447189650003565,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 8.553045566000947,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 9.562274480002088,
+      "status": "publishing",
+      "sent": 16000,
+      "processed": 0
+    },
+    {
+      "seconds": 10.569971477001673,
+      "status": "publishing",
+      "sent": 32000,
+      "processed": 0
+    },
+    {
+      "seconds": 11.578267200002301,
+      "status": "publishing",
+      "sent": 32000,
+      "processed": 0
+    },
+    {
+      "seconds": 12.58653944800244,
+      "status": "publishing",
+      "sent": 48000,
+      "processed": 0
+    },
+    {
+      "seconds": 13.594222638999781,
+      "status": "publishing",
+      "sent": 64000,
+      "processed": 0
+    },
+    {
+      "seconds": 14.601813755001785,
+      "status": "publishing",
+      "sent": 64000,
+      "processed": 0
+    },
+    {
+      "seconds": 15.609261639001488,
+      "status": "publishing",
+      "sent": 80000,
+      "processed": 0
+    },
+    {
+      "seconds": 16.62244950600143,
+      "status": "publishing",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 17.630445099002827,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 18.63776224600224,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 19.645377316999657,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 20.652567392000492,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 21.65965610400235,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 22.666890342999977,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 23.67407600899969,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 24.681175893001637,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 25.688504771002044,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 26.695712339002057,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 27.703186082002503,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 28.710838765000517,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 29.717994245002046,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 30.72504321100132,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 31.731891628001904,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 32.74049074700088,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 33.7492686450023,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 34.76079831500101,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 35.76767619699967,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 36.77458199300236,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 37.782352608999645,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 38.78962645300271,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 39.79690513600144,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 40.804176044002816,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 41.81103328800236,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 42.8181651920022,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 43.82507844200154,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 44.83182970300186,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 45.83867258900136,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 46.845616477003205,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 47.853002263000235,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 48.85985665100088,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 49.86742394199973,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 50.87446779899983,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 51.881427196000004,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 52.88822859300126,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 53.895026073001645,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 54.901781143002154,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 55.908780956000555,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 56.91538966799999,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 57.922532463002426,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 58.92970794000212,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 59.93735445100174,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 60.94480426900191,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 61.952071971001715,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 62.95907819700005,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 63.965904261000105,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 64.97271285200259,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 65.98063842299962,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 66.98808123700292,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 67.99486686500313,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 69.00171424899963,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 70.0084750490023,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 71.01520584200262,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 72.02189110900144,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 73.02825760100313,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 74.03502117700191,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 75.04191015000106,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 76.04852406200007,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 77.05509632400208,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 78.06198032800239,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 79.06906138600243,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 80.0756584860028,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 81.0823533110015,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 82.08916177100036,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 83.09698788300011,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 84.10391276500013,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 85.11075486900154,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 86.11742917500305,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 87.12412993200269,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 88.13132810200113,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 89.13792889800243,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 90.14451717100019,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 91.15117615800045,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 92.15778851700088,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 93.16446460600127,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 94.17100105999998,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 95.17744237500301,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 96.18400119100261,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 97.19055588100309,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 98.19726125500165,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 99.20460941000056,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 100.21161529600067,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 101.21808503300053,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 102.22451855300096,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 103.23102021100203,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 104.23762613700092,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 105.24431839700264,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 106.25068761500006,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 107.25711027299985,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 108.26370396600032,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 109.27039500400133,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 110.27671056899999,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 111.28365053900052,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 112.29021247200217,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 113.29651106500023,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 114.30363778000174,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 115.31015606000074,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 116.31775739500154,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 117.3243331440026,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 118.3309161670004,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 119.3377421710029,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 120.34427524900093,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 121.35055430500142,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 122.35718758400253,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 123.36401896800089,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 124.37163318700186,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 125.37866782700075,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 126.38578315999985,
+      "status": "published",
+      "sent": 102400,
+      "processed": 0
+    },
+    {
+      "seconds": 127.39248139200208,
+      "status": "published",
+      "sent": 102400,
+      "processed": 896
+    },
+    {
+      "seconds": 128.39899042400066,
+      "status": "published",
+      "sent": 102400,
+      "processed": 5760
+    },
+    {
+      "seconds": 129.40598820400191,
+      "status": "published",
+      "sent": 102400,
+      "processed": 31488
+    },
+    {
+      "seconds": 130.41233185300007,
+      "status": "features_completed",
+      "sent": 102400,
+      "processed": 102400
+    }
+  ],
+  "checks": {
+    "observations_and_features": true,
+    "observation_feature_ids": true,
+    "rolling_feature_samples": true,
+    "state_days_and_probabilities": true,
+    "state_labels": true,
+    "warning_days": true,
+    "columnar_states_and_alerts": true,
+    "redis_current": true,
+    "outboxes_drained": true
+  },
+  "project": "quantos-clean-capacity-683a891953",
+  "image_ids": {
+    "quantos-contest:native-kafka": "sha256:9ad09e739de27abd6a842ec870daf9773f9d5440554eb2b8dcb24e5973d21718",
+    "quantos-flink:ingress-cache": "sha256:8fa4c34182d8808ba4213f2324afca8f4dccc1a8e10475d202df8de0d3fe6605",
+    "quantos-gateway:local": "sha256:2f76ffa2cf419dbbc2206a089b97c61a5c05b5bdfa319726f630def7256cf3e0"
+  },
+  "docker": {
+    "logical_cpus": 16,
+    "memory_bytes": 32442798080
+  },
+  "topology": {
+    "hosts": 2,
+    "worker": "dedicated Flink TaskManager; 16 vCPU, 32 GiB; 8 slots",
+    "coordinator": "Kafka, storage, replay, consumers and JobManager; 16 vCPU, 32 GiB",
+    "network": "same VPC, private IPv4",
+    "worker_image": "sha256:8f8d1a37341766cfa44b29103f0575d1cde39cc694c7d3a9981876f7614cdf7a amd64"
+  },
+  "resource_samples": [
+    {
+      "seconds": 2.3954101000017545,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.55%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.33%",
+          "MemUsage": "150.8MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "130kB / 165kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 578kB",
+          "CPUPerc": "2.55%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "4.78%",
+          "MemUsage": "97.95MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "10.1kB / 9.96kB",
+          "PIDs": "161"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.25%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "41.6kB / 33.2kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 81.9kB",
+          "CPUPerc": "100.87%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "10.14%",
+          "MemUsage": "282.8MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "129kB / 10.9MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.99%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.34%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "111kB / 129kB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.89%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "12.75%",
+          "MemUsage": "65.3MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "9.96kB / 11.4kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.6MB",
+          "CPUPerc": "1.23%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.02%",
+          "MemUsage": "310.2MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "15.6kB / 17.9kB",
+          "PIDs": "92"
+        },
+        {
+          "BlockIO": "0B / 1.42MB",
+          "CPUPerc": "37.85%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "43.31%",
+          "MemUsage": "368.1MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "184kB / 142kB",
+          "PIDs": "106"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.03%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "23.74%",
+          "MemUsage": "121.5MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.4kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 280MB",
+          "CPUPerc": "1.04%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "48.91%",
+          "MemUsage": "375.6MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "196kB / 174kB",
+          "PIDs": "52"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.32%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.12%",
+          "MemUsage": "3.398MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "10.1kB / 4.13kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1891569,
+          1523,
+          319130,
+          29223485,
+          49589,
+          0,
+          12920,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27079240,
+        "pressure": {
+          "cpu": "some avg10=0.29 avg60=0.12 avg300=0.02 total=565822877\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.08 avg60=0.15 avg300=0.16 total=117048333\nfull avg10=0.08 avg60=0.15 avg300=0.16 total=47516867\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.6MB",
+        "CPUPerc": "196.30%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "8.73%",
+        "MemUsage": "1.073GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "63"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          3964,
+          195,
+          2508,
+          1291807,
+          4042,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29533256,
+        "pressure": {
+          "cpu": "some avg10=0.29 avg60=0.06 avg300=0.14 total=5388726\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.29 avg300=1.95 total=30084803\nfull avg10=0.00 avg60=0.29 avg300=1.94 total=30024974\n"
+        }
+      }
+    },
+    {
+      "seconds": 9.978995572000713,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.84%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.8MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "213kB / 276kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 631kB",
+          "CPUPerc": "29.57%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "9.60%",
+          "MemUsage": "196.7MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "22.6MB / 49.3kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.25%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "70.7kB / 57.3kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 86kB",
+          "CPUPerc": "95.65%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "63.47%",
+          "MemUsage": "1.728GiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "280kB / 37.7MB",
+          "PIDs": "91"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.42%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.34%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "207kB / 256kB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 45.1kB",
+          "CPUPerc": "0.89%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "12.73%",
+          "MemUsage": "65.16MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "23.1kB / 26.6kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.6MB",
+          "CPUPerc": "1.18%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.04%",
+          "MemUsage": "310.4MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "16.3kB / 18.6kB",
+          "PIDs": "92"
+        },
+        {
+          "BlockIO": "0B / 3.93MB",
+          "CPUPerc": "44.79%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "50.28%",
+          "MemUsage": "427.4MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "4.45MB / 343kB",
+          "PIDs": "106"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.03%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "23.74%",
+          "MemUsage": "121.5MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 281MB",
+          "CPUPerc": "8.11%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.78%",
+          "MemUsage": "413MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "308kB / 293kB",
+          "PIDs": "62"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.39%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.12%",
+          "MemUsage": "3.398MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "17.5kB / 8.03kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1894014,
+          1523,
+          319493,
+          29232716,
+          49594,
+          0,
+          12928,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 25427676,
+        "pressure": {
+          "cpu": "some avg10=0.12 avg60=0.11 avg300=0.02 total=565841126\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.03 avg60=0.13 avg300=0.16 total=117050483\nfull avg10=0.03 avg60=0.13 avg300=0.16 total=47518786\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.7MB",
+        "CPUPerc": "0.61%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "12.48%",
+        "MemUsage": "1.534GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "64"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4003,
+          195,
+          2539,
+          1303818,
+          4043,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29128100,
+        "pressure": {
+          "cpu": "some avg10=0.16 avg60=0.05 avg300=0.13 total=5391497\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.26 avg300=1.90 total=30085061\nfull avg10=0.00 avg60=0.26 avg300=1.90 total=30025229\n"
+        }
+      }
+    },
+    {
+      "seconds": 17.534031736002362,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.45%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.8MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "309kB / 405kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 17.7MB",
+          "CPUPerc": "3.52%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "10.75%",
+          "MemUsage": "220.3MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.29%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "96.3kB / 78.5kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "354.42%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "467kB / 94.3MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "6.62%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.34%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "303kB / 382kB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 57.3kB",
+          "CPUPerc": "1.58%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "12.78%",
+          "MemUsage": "65.43MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "34.6kB / 40kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.8MB",
+          "CPUPerc": "0.90%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.08%",
+          "MemUsage": "310.8MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "16.5kB / 18.9kB",
+          "PIDs": "93"
+        },
+        {
+          "BlockIO": "0B / 9.5MB",
+          "CPUPerc": "131.14%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.11%",
+          "MemUsage": "434.5MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "11.5MB / 575kB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "2.78%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "23.74%",
+          "MemUsage": "121.5MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "5.22%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.85%",
+          "MemUsage": "413.6MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "421kB / 411kB",
+          "PIDs": "60"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.39%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.12%",
+          "MemUsage": "3.398MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "24kB / 11.4kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1895009,
+          1523,
+          319683,
+          29243536,
+          49601,
+          0,
+          12937,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 26990428,
+        "pressure": {
+          "cpu": "some avg10=0.05 avg60=0.09 avg300=0.02 total=565855931\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.01 avg60=0.12 avg300=0.15 total=117056082\nfull avg10=0.01 avg60=0.12 avg300=0.15 total=47523670\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.7MB",
+        "CPUPerc": "1.72%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "12.48%",
+        "MemUsage": "1.534GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "64"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4019,
+          195,
+          2548,
+          1315877,
+          4043,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29132940,
+        "pressure": {
+          "cpu": "some avg10=0.07 avg60=0.04 avg300=0.13 total=5395243\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.23 avg300=1.85 total=30086724\nfull avg10=0.00 avg60=0.23 avg300=1.85 total=30026879\n"
+        }
+      }
+    },
+    {
+      "seconds": 25.089439625000523,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.35%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.8MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "419kB / 551kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 17.7MB",
+          "CPUPerc": "2.22%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "7.41%",
+          "MemUsage": "151.7MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.23%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "122kB / 99.7kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.32%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "486kB / 94.3MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.83%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.34%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "400kB / 510kB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 81.9kB",
+          "CPUPerc": "0.71%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "12.85%",
+          "MemUsage": "65.8MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "47.7kB / 55.2kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.8MB",
+          "CPUPerc": "0.50%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.16%",
+          "MemUsage": "311.6MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "16.7kB / 19.1kB",
+          "PIDs": "93"
+        },
+        {
+          "BlockIO": "0B / 9.58MB",
+          "CPUPerc": "28.41%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "52.16%",
+          "MemUsage": "443.4MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "11.7MB / 699kB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.01%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "23.74%",
+          "MemUsage": "121.5MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.84%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.86%",
+          "MemUsage": "413.6MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "516kB / 516kB",
+          "PIDs": "60"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.30%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.13%",
+          "MemUsage": "3.402MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "31.4kB / 15.4kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1895281,
+          1523,
+          319738,
+          29255244,
+          49603,
+          0,
+          12941,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27132120,
+        "pressure": {
+          "cpu": "some avg10=0.02 avg60=0.08 avg300=0.02 total=565867370\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.10 avg300=0.14 total=117057141\nfull avg10=0.00 avg60=0.10 avg300=0.14 total=47524674\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.7MB",
+        "CPUPerc": "0.58%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "12.49%",
+        "MemUsage": "1.536GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "65"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4042,
+          195,
+          2570,
+          1327909,
+          4044,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29143696,
+        "pressure": {
+          "cpu": "some avg10=0.03 avg60=0.04 avg300=0.12 total=5398286\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.20 avg300=1.80 total=30088395\nfull avg10=0.00 avg60=0.20 avg300=1.80 total=30028550\n"
+        }
+      }
+    },
+    {
+      "seconds": 32.644183635002264,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.19%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.8MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "517kB / 682kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 17.7MB",
+          "CPUPerc": "2.25%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.62%",
+          "MemUsage": "135.5MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.22%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "148kB / 122kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.32%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "503kB / 94.4MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.22%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.34%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "497kB / 637kB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 94.2kB",
+          "CPUPerc": "0.66%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "13.40%",
+          "MemUsage": "68.63MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "59.9kB / 69.8kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.8MB",
+          "CPUPerc": "0.32%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.17%",
+          "MemUsage": "311.7MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "16.7kB / 19.1kB",
+          "PIDs": "93"
+        },
+        {
+          "BlockIO": "0B / 13.1MB",
+          "CPUPerc": "22.66%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "52.17%",
+          "MemUsage": "443.4MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "11.9MB / 824kB",
+          "PIDs": "106"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.01%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.25%",
+          "MemUsage": "124.1MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "1.05%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.87%",
+          "MemUsage": "413.7MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "612kB / 621kB",
+          "PIDs": "60"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.30%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "39.1kB / 19.5kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1895574,
+          1523,
+          319845,
+          29266874,
+          49605,
+          0,
+          12946,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27099348,
+        "pressure": {
+          "cpu": "some avg10=0.01 avg60=0.07 avg300=0.02 total=565879652\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.09 avg300=0.14 total=117058795\nfull avg10=0.00 avg60=0.09 avg300=0.14 total=47526198\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.7MB",
+        "CPUPerc": "0.26%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "12.49%",
+        "MemUsage": "1.536GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "67"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4054,
+          195,
+          2581,
+          1339968,
+          4045,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29150956,
+        "pressure": {
+          "cpu": "some avg10=0.01 avg60=0.03 avg300=0.12 total=5402593\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.17 avg300=1.75 total=30090339\nfull avg10=0.00 avg60=0.17 avg300=1.75 total=30030488\n"
+        }
+      }
+    },
+    {
+      "seconds": 40.20008139300262,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.04%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.8MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "601kB / 795kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.6MB",
+          "CPUPerc": "2.28%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.61%",
+          "MemUsage": "135.4MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.22%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "174kB / 143kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "4.75%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "522kB / 94.4MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.24%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.34%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "594kB / 766kB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 119kB",
+          "CPUPerc": "0.81%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "13.64%",
+          "MemUsage": "69.86MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "73kB / 85.1kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.9MB",
+          "CPUPerc": "0.55%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.18%",
+          "MemUsage": "311.8MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "17.1kB / 19.7kB",
+          "PIDs": "93"
+        },
+        {
+          "BlockIO": "0B / 13.2MB",
+          "CPUPerc": "3.24%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.21%",
+          "MemUsage": "435.3MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "12MB / 949kB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.02%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.25%",
+          "MemUsage": "124.1MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.81%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.87%",
+          "MemUsage": "413.7MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "707kB / 725kB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.28%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "46.5kB / 23.4kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1895951,
+          1523,
+          319919,
+          29278451,
+          49607,
+          0,
+          12950,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27137576,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.06 avg300=0.01 total=565892998\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.08 avg300=0.13 total=117059249\nfull avg10=0.00 avg60=0.08 avg300=0.13 total=47526634\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.8MB",
+        "CPUPerc": "0.25%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "12.50%",
+        "MemUsage": "1.536GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "67"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4066,
+          195,
+          2591,
+          1352007,
+          4046,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29155996,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.02 avg300=0.12 total=5404912\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.15 avg300=1.70 total=30092452\nfull avg10=0.00 avg60=0.15 avg300=1.70 total=30032584\n"
+        }
+      }
+    },
+    {
+      "seconds": 47.744465684001625,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.34%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "711kB / 943kB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.6MB",
+          "CPUPerc": "2.22%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.61%",
+          "MemUsage": "135.4MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.22%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "199kB / 164kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.32%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "538kB / 94.4MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.30%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.34%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "692kB / 894kB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 131kB",
+          "CPUPerc": "0.61%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "13.67%",
+          "MemUsage": "69.97MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "82.8kB / 96.5kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.9MB",
+          "CPUPerc": "0.35%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "30.65%",
+          "MemUsage": "306.5MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "17.3kB / 19.9kB",
+          "PIDs": "93"
+        },
+        {
+          "BlockIO": "0B / 13.3MB",
+          "CPUPerc": "4.45%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.47%",
+          "MemUsage": "437.5MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "12.2MB / 1.07MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "2.77%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.25%",
+          "MemUsage": "124.2MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "3.48%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.88%",
+          "MemUsage": "413.8MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "802kB / 829kB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.30%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "52.9kB / 26.8kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1896109,
+          1523,
+          319964,
+          29290280,
+          49608,
+          0,
+          12954,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27156492,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.05 avg300=0.01 total=565903161\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.07 avg300=0.13 total=117060379\nfull avg10=0.00 avg60=0.07 avg300=0.13 total=47527720\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.97%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.35%",
+        "MemUsage": "1.641GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "67"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4095,
+          195,
+          2619,
+          1364026,
+          4047,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29042068,
+        "pressure": {
+          "cpu": "some avg10=0.18 avg60=0.06 avg300=0.12 total=5444833\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.13 avg300=1.67 total=30093120\nfull avg10=0.00 avg60=0.13 avg300=1.67 total=30033247\n"
+        }
+      }
+    },
+    {
+      "seconds": 55.297413424003025,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.44%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "796kB / 1.06MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.7MB",
+          "CPUPerc": "2.21%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.62%",
+          "MemUsage": "135.6MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.21%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "225kB / 185kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.31%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "557kB / 94.4MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.15%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "789kB / 1.02MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 156kB",
+          "CPUPerc": "0.41%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "13.71%",
+          "MemUsage": "70.19MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "97.5kB / 114kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 21.9MB",
+          "CPUPerc": "0.56%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "30.36%",
+          "MemUsage": "303.6MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "17.5kB / 20.1kB",
+          "PIDs": "85"
+        },
+        {
+          "BlockIO": "0B / 13.4MB",
+          "CPUPerc": "3.31%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.31%",
+          "MemUsage": "436.1MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "12.4MB / 1.2MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.00%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.25%",
+          "MemUsage": "124.2MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.82%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.89%",
+          "MemUsage": "413.8MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "897kB / 934kB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.28%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "60.3kB / 30.7kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1896515,
+          1523,
+          320075,
+          29301789,
+          49610,
+          0,
+          12958,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27188488,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.04 avg300=0.01 total=565917659\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.06 avg300=0.13 total=117061095\nfull avg10=0.00 avg60=0.06 avg300=0.13 total=47528397\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.24%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.35%",
+        "MemUsage": "1.641GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "68"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4107,
+          195,
+          2629,
+          1376076,
+          4048,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29034976,
+        "pressure": {
+          "cpu": "some avg10=0.08 avg60=0.05 avg300=0.12 total=5447339\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.11 avg300=1.62 total=30097318\nfull avg10=0.00 avg60=0.11 avg300=1.62 total=30037432\n"
+        }
+      }
+    },
+    {
+      "seconds": 62.84758221100128,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.34%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.34%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "906kB / 1.2MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.7MB",
+          "CPUPerc": "2.14%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.75%",
+          "MemUsage": "138.2MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.22%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "247kB / 204kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.34%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "574kB / 94.4MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.05%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "887kB / 1.15MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 168kB",
+          "CPUPerc": "1.16%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.15%",
+          "MemUsage": "72.45MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "109kB / 128kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "0B / 21.9MB",
+          "CPUPerc": "0.71%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "30.36%",
+          "MemUsage": "303.6MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "17.5kB / 20.3kB",
+          "PIDs": "84"
+        },
+        {
+          "BlockIO": "0B / 13.5MB",
+          "CPUPerc": "2.84%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.45%",
+          "MemUsage": "437.3MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "12.6MB / 1.32MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.01%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.25%",
+          "MemUsage": "124.2MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.85%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.89%",
+          "MemUsage": "413.9MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "992kB / 1.04MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.28%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "67.3kB / 34.4kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1896689,
+          1523,
+          320124,
+          29313601,
+          49612,
+          0,
+          12962,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27185512,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.04 avg300=0.01 total=565929299\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.05 avg300=0.12 total=117062257\nfull avg10=0.00 avg60=0.05 avg300=0.12 total=47529500\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.87%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.34%",
+        "MemUsage": "1.64GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "64"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4140,
+          195,
+          2644,
+          1388540,
+          4048,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29014132,
+        "pressure": {
+          "cpu": "some avg10=0.03 avg60=0.04 avg300=0.11 total=5450130\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.10 avg300=1.58 total=30099098\nfull avg10=0.00 avg60=0.10 avg300=1.58 total=30039208\n"
+        }
+      }
+    },
+    {
+      "seconds": 70.67413370000213,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.34%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.35%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.01MB / 1.34MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.8MB",
+          "CPUPerc": "2.15%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.65%",
+          "MemUsage": "136.1MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.22%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "277kB / 228kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "28.50%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "593kB / 94.4MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.16%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "988kB / 1.28MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 193kB",
+          "CPUPerc": "0.44%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "13.85%",
+          "MemUsage": "70.91MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "122kB / 143kB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "0B / 22MB",
+          "CPUPerc": "0.56%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "30.39%",
+          "MemUsage": "303.9MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "18kB / 20.8kB",
+          "PIDs": "84"
+        },
+        {
+          "BlockIO": "0B / 13.7MB",
+          "CPUPerc": "2.87%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.32%",
+          "MemUsage": "436.2MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "12.8MB / 1.45MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.00%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.25%",
+          "MemUsage": "124.2MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.82%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.90%",
+          "MemUsage": "414MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.09MB / 1.15MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.29%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "73.8kB / 37.8kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1897106,
+          1523,
+          320224,
+          29325548,
+          49613,
+          0,
+          12966,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27158968,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.03 avg300=0.01 total=565943847\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.04 avg300=0.12 total=117063223\nfull avg10=0.00 avg60=0.04 avg300=0.12 total=47530413\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.29%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.34%",
+        "MemUsage": "1.64GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "64"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4152,
+          195,
+          2652,
+          1400598,
+          4049,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29036044,
+        "pressure": {
+          "cpu": "some avg10=0.01 avg60=0.03 avg300=0.11 total=5454967\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.08 avg300=1.53 total=30101573\nfull avg10=0.00 avg60=0.08 avg300=1.53 total=30041677\n"
+        }
+      }
+    },
+    {
+      "seconds": 78.22978193500239,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.32%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.35%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.1MB / 1.47MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.8MB",
+          "CPUPerc": "8.61%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.66%",
+          "MemUsage": "136.5MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.21%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "303kB / 250kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.33%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "612kB / 94.5MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.57%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "1.08MB / 1.41MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 205kB",
+          "CPUPerc": "0.45%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "13.86%",
+          "MemUsage": "70.98MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "135kB / 158kB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "0B / 22MB",
+          "CPUPerc": "0.67%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "30.39%",
+          "MemUsage": "303.9MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "18.1kB / 21.1kB",
+          "PIDs": "84"
+        },
+        {
+          "BlockIO": "0B / 13.8MB",
+          "CPUPerc": "3.07%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.52%",
+          "MemUsage": "437.9MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "13MB / 1.58MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "2.82%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.26%",
+          "MemUsage": "124.2MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "3.75%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.91%",
+          "MemUsage": "414MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.19MB / 1.25MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.29%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "81.1kB / 41.7kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1897254,
+          1523,
+          320270,
+          29337414,
+          49615,
+          0,
+          12971,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27171508,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.03 avg300=0.00 total=565952610\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.04 avg300=0.12 total=117063887\nfull avg10=0.00 avg60=0.04 avg300=0.12 total=47531034\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.25%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.34%",
+        "MemUsage": "1.64GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "65"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4161,
+          195,
+          2663,
+          1412670,
+          4050,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29037368,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.03 avg300=0.11 total=5457119\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.07 avg300=1.49 total=30103538\nfull avg10=0.00 avg60=0.07 avg300=1.49 total=30043640\n"
+        }
+      }
+    },
+    {
+      "seconds": 85.79421525200087,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.15%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.35%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.2MB / 1.6MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.9MB",
+          "CPUPerc": "2.14%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.66%",
+          "MemUsage": "136.3MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.21%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "328kB / 271kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.33%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "628kB / 94.5MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.20%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "1.18MB / 1.54MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 229kB",
+          "CPUPerc": "2.40%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.23%",
+          "MemUsage": "72.88MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "147kB / 171kB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "0B / 22MB",
+          "CPUPerc": "0.39%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.03%",
+          "MemUsage": "310.3MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "18.2kB / 21.3kB",
+          "PIDs": "84"
+        },
+        {
+          "BlockIO": "0B / 13.9MB",
+          "CPUPerc": "10.11%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.35%",
+          "MemUsage": "436.5MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "13.2MB / 1.69MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.1MB",
+          "CPUPerc": "0.01%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.26%",
+          "MemUsage": "124.2MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.5kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.80%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.92%",
+          "MemUsage": "414.1MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.28MB / 1.35MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.29%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "88.6kB / 45.6kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1897642,
+          1523,
+          320366,
+          29348970,
+          49616,
+          0,
+          12976,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27167820,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.02 avg300=0.00 total=565967640\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.03 avg300=0.11 total=117064406\nfull avg10=0.00 avg60=0.03 avg300=0.11 total=47531500\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "1.10%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.34%",
+        "MemUsage": "1.64GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "65"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4173,
+          195,
+          2673,
+          1424736,
+          4051,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29044632,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.02 avg300=0.10 total=5459658\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.06 avg300=1.46 total=30106075\nfull avg10=0.00 avg60=0.06 avg300=1.46 total=30046153\n"
+        }
+      }
+    },
+    {
+      "seconds": 93.35348103300203,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.33%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.36%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.3MB / 1.73MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 45.9MB",
+          "CPUPerc": "2.12%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.67%",
+          "MemUsage": "136.6MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.28%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "355kB / 293kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.32%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "647kB / 94.5MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.38%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "1.27MB / 1.65MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 242kB",
+          "CPUPerc": "0.54%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.05%",
+          "MemUsage": "71.96MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "161kB / 188kB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "0B / 22.1MB",
+          "CPUPerc": "1.20%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.04%",
+          "MemUsage": "310.4MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "18.4kB / 21.5kB",
+          "PIDs": "84"
+        },
+        {
+          "BlockIO": "0B / 14MB",
+          "CPUPerc": "2.89%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.68%",
+          "MemUsage": "439.3MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "13.4MB / 1.83MB",
+          "PIDs": "106"
+        },
+        {
+          "BlockIO": "0B / 11.2MB",
+          "CPUPerc": "0.01%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.58%",
+          "MemUsage": "125.8MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 98.8kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.98%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.93%",
+          "MemUsage": "414.2MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.38MB / 1.46MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.67%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.81%",
+          "MemUsage": "4.5MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "97.5kB / 50.3kB",
+          "PIDs": "12"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1897869,
+          1523,
+          320439,
+          29360716,
+          49619,
+          0,
+          12979,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27166932,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.02 avg300=0.00 total=565980242\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.02 avg300=0.11 total=117065415\nfull avg10=0.00 avg60=0.02 avg300=0.11 total=47532421\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.68%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.35%",
+        "MemUsage": "1.641GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "65"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4190,
+          195,
+          2690,
+          1436770,
+          4052,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29041432,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.02 avg300=0.10 total=5462754\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.05 avg300=1.42 total=30108801\nfull avg10=0.00 avg60=0.05 avg300=1.42 total=30048876\n"
+        }
+      }
+    },
+    {
+      "seconds": 100.9067299950002,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.74%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.36%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.39MB / 1.86MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 46MB",
+          "CPUPerc": "2.46%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.66%",
+          "MemUsage": "136.3MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.25%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "380kB / 314kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "8.37%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.44%",
+          "MemUsage": "179.5MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "664kB / 94.5MB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.63%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "1.38MB / 1.79MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 266kB",
+          "CPUPerc": "0.43%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.08%",
+          "MemUsage": "72.09MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "172kB / 202kB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "0B / 22.1MB",
+          "CPUPerc": "0.79%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.04%",
+          "MemUsage": "310.4MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "19kB / 22.6kB",
+          "PIDs": "84"
+        },
+        {
+          "BlockIO": "0B / 14.1MB",
+          "CPUPerc": "115.54%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.44%",
+          "MemUsage": "437.3MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "13.6MB / 1.95MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.2MB",
+          "CPUPerc": "0.00%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.58%",
+          "MemUsage": "125.9MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 99kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "1.25%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.93%",
+          "MemUsage": "414.2MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.47MB / 1.56MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.36%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "104kB / 53.7kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1898270,
+          1523,
+          320541,
+          29372252,
+          49620,
+          0,
+          12983,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27158936,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.01 avg300=0.00 total=565992370\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.02 avg300=0.10 total=117066228\nfull avg10=0.00 avg60=0.02 avg300=0.10 total=47533181\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.24%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.34%",
+        "MemUsage": "1.64GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "65"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4202,
+          195,
+          2700,
+          1448822,
+          4053,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29055188,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.02 avg300=0.10 total=5465198\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.05 avg300=1.38 total=30111350\nfull avg10=0.00 avg60=0.05 avg300=1.38 total=30051404\n"
+        }
+      }
+    },
+    {
+      "seconds": 108.45493142900159,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.80%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.36%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.49MB / 1.99MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 46MB",
+          "CPUPerc": "8.61%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.69%",
+          "MemUsage": "137.1MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.26%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "406kB / 335kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.33%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "683kB / 94.5MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.28%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "1.47MB / 1.92MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 279kB",
+          "CPUPerc": "1.22%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.31%",
+          "MemUsage": "73.26MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "184kB / 215kB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "0B / 22.1MB",
+          "CPUPerc": "0.74%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "31.05%",
+          "MemUsage": "310.5MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "19.2kB / 23kB",
+          "PIDs": "84"
+        },
+        {
+          "BlockIO": "0B / 14.2MB",
+          "CPUPerc": "2.90%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.98%",
+          "MemUsage": "441.8MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "13.7MB / 2.08MB",
+          "PIDs": "106"
+        },
+        {
+          "BlockIO": "0B / 11.2MB",
+          "CPUPerc": "2.77%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.58%",
+          "MemUsage": "125.9MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 99.1kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "3.58%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.94%",
+          "MemUsage": "414.3MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.57MB / 1.67MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.31%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "111kB / 57.6kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1898426,
+          1523,
+          320597,
+          29384057,
+          49622,
+          0,
+          12988,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27142580,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.01 avg300=0.00 total=566003441\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.02 avg300=0.10 total=117067043\nfull avg10=0.00 avg60=0.02 avg300=0.10 total=47533913\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 21.9MB",
+        "CPUPerc": "0.25%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.34%",
+        "MemUsage": "1.64GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "65"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4213,
+          195,
+          2711,
+          1460865,
+          4054,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29052104,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.01 avg300=0.09 total=5468248\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.04 avg300=1.34 total=30113293\nfull avg10=0.00 avg60=0.04 avg300=1.34 total=30053328\n"
+        }
+      }
+    },
+    {
+      "seconds": 116.00266402300258,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.46%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.36%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.59MB / 2.12MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 46MB",
+          "CPUPerc": "2.31%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.80%",
+          "MemUsage": "139.4MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.23%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "431kB / 356kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.33%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "699kB / 94.5MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.41%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "1.57MB / 2.05MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 291kB",
+          "CPUPerc": "0.36%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.34%",
+          "MemUsage": "73.43MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "195kB / 228kB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "0B / 22.2MB",
+          "CPUPerc": "0.43%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "30.11%",
+          "MemUsage": "301.1MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "19.4kB / 23.3kB",
+          "PIDs": "81"
+        },
+        {
+          "BlockIO": "0B / 14.3MB",
+          "CPUPerc": "26.69%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.64%",
+          "MemUsage": "438.9MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "13.9MB / 2.2MB",
+          "PIDs": "108"
+        },
+        {
+          "BlockIO": "0B / 11.2MB",
+          "CPUPerc": "0.01%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.58%",
+          "MemUsage": "125.9MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 99.1kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "1.06%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.95%",
+          "MemUsage": "414.3MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.66MB / 1.77MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.31%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "118kB / 61kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1898640,
+          1523,
+          320682,
+          29395799,
+          49623,
+          0,
+          12993,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27137972,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.01 avg300=0.00 total=566014113\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.01 avg300=0.10 total=117068242\nfull avg10=0.00 avg60=0.01 avg300=0.10 total=47535022\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 22MB",
+        "CPUPerc": "0.23%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "13.35%",
+        "MemUsage": "1.641GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "65"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4225,
+          195,
+          2723,
+          1472926,
+          4055,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 29045164,
+        "pressure": {
+          "cpu": "some avg10=0.29 avg60=0.07 avg300=0.10 total=5524689\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.03 avg300=1.31 total=30115209\nfull avg10=0.00 avg60=0.03 avg300=1.31 total=30055231\n"
+        }
+      }
+    },
+    {
+      "seconds": 123.55847911500314,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.10%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "60.36%",
+          "MemUsage": "150.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "1.69MB / 2.25MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 46.2MB",
+          "CPUPerc": "2.19%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "6.72%",
+          "MemUsage": "137.6MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "72.4MB / 95.6kB",
+          "PIDs": "171"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.21%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "30.93%",
+          "MemUsage": "139.2MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "457kB / 378kB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "0.33%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "6.14%",
+          "MemUsage": "171.2MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "718kB / 94.5MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "4.37%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "71.35%",
+          "MemUsage": "1.205GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "1.67MB / 2.18MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 315kB",
+          "CPUPerc": "1.37%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.43%",
+          "MemUsage": "73.89MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "210kB / 246kB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "0B / 22.2MB",
+          "CPUPerc": "1.79%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "30.54%",
+          "MemUsage": "305.4MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "19.6kB / 23.5kB",
+          "PIDs": "81"
+        },
+        {
+          "BlockIO": "0B / 14.4MB",
+          "CPUPerc": "2.71%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "51.66%",
+          "MemUsage": "439.1MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "14.1MB / 2.32MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 11.2MB",
+          "CPUPerc": "0.01%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "24.59%",
+          "MemUsage": "125.9MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "10.9MB / 99.3kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 282MB",
+          "CPUPerc": "0.84%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "53.95%",
+          "MemUsage": "414.3MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "1.76MB / 1.88MB",
+          "PIDs": "59"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.33%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.14%",
+          "MemUsage": "3.426MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "126kB / 65.2kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1899010,
+          1523,
+          320760,
+          29407404,
+          49625,
+          0,
+          12997,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 27159360,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.01 avg300=0.00 total=566026757\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060824\n",
+          "io": "some avg10=0.00 avg60=0.01 avg300=0.09 total=117069046\nfull avg10=0.00 avg60=0.01 avg300=0.09 total=47535806\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 22MB",
+        "CPUPerc": "419.45%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "14.62%",
+        "MemUsage": "1.797GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "177"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          4652,
+          195,
+          2770,
+          1484948,
+          4055,
+          0,
+          41,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 28819796,
+        "pressure": {
+          "cpu": "some avg10=0.13 avg60=0.06 avg300=0.10 total=5541058\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.03 avg300=1.28 total=30116803\nfull avg10=0.00 avg60=0.03 avg300=1.27 total=30056822\n"
+        }
+      }
+    },
+    {
+      "seconds": 131.39304226700187,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "33.62%",
+          "Container": "565ebbfb075dc275a00ff24404b9264029b990943af2f902e1e5228be8832f67",
+          "ID": "565ebbfb075d",
+          "MemPerc": "65.58%",
+          "MemUsage": "163.9MiB / 250MiB",
+          "Name": "quantos-clean-capacity-683a891953-alerts-1",
+          "NetIO": "6.88MB / 17.5MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 46.2MB",
+          "CPUPerc": "3.27%",
+          "Container": "d2a4f7064666658130682a4957c5df83830c2d823a8b3636afbd9885f307e4eb",
+          "ID": "d2a4f7064666",
+          "MemPerc": "15.61%",
+          "MemUsage": "319.6MiB / 2GiB",
+          "Name": "quantos-clean-capacity-683a891953-clickhouse-1",
+          "NetIO": "165MB / 459kB",
+          "PIDs": "177"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.26%",
+          "Container": "3d42c05fe871b27ef57c43fbae4fb89064bca0fe83c19faff5fb5aeccb560499",
+          "ID": "3d42c05fe871",
+          "MemPerc": "33.01%",
+          "MemUsage": "148.6MiB / 450MiB",
+          "Name": "quantos-clean-capacity-683a891953-columnar-1",
+          "NetIO": "3.32MB / 3.23MB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "0B / 102kB",
+          "CPUPerc": "86.80%",
+          "Container": "f3296107a44c215e1b78ce744fd5f34c292685a20d9bc44bfbbd834c1e3baf4e",
+          "ID": "f3296107a44c",
+          "MemPerc": "8.26%",
+          "MemUsage": "230.4MiB / 2.723GiB",
+          "Name": "quantos-clean-capacity-683a891953-data-api-1",
+          "NetIO": "735kB / 94.6MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "5.39%",
+          "Container": "314f74c8e81e0a7d0d1614bcec637e0888b32cfbffa6cddfa9e25221a1f811f6",
+          "ID": "314f74c8e81e",
+          "MemPerc": "75.43%",
+          "MemUsage": "1.274GiB / 1.689GiB",
+          "Name": "quantos-clean-capacity-683a891953-feature-model-1",
+          "NetIO": "20.7MB / 92.6MB",
+          "PIDs": "30"
+        },
+        {
+          "BlockIO": "0B / 328kB",
+          "CPUPerc": "0.52%",
+          "Container": "2110a736e2bb3ece8a9ff77e1eea29ef73ea6af112baa776771019dee5d516c0",
+          "ID": "2110a736e2bb",
+          "MemPerc": "14.54%",
+          "MemUsage": "74.44MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-gateway-1",
+          "NetIO": "222kB / 259kB",
+          "PIDs": "28"
+        },
+        {
+          "BlockIO": "0B / 22.3MB",
+          "CPUPerc": "0.72%",
+          "Container": "d93ece041580bd86ad9ab3e4ee597351b9496751ae2d1ef17f63bff61baab389",
+          "ID": "d93ece041580",
+          "MemPerc": "38.61%",
+          "MemUsage": "386.1MiB / 1000MiB",
+          "Name": "quantos-clean-capacity-683a891953-jobmanager-1",
+          "NetIO": "926kB / 2.14MB",
+          "PIDs": "107"
+        },
+        {
+          "BlockIO": "0B / 34.4MB",
+          "CPUPerc": "15.03%",
+          "Container": "6af0c0bd38387b70aebd994ad1daa8d4d1491f964e78ebe80e7b92c3ccb49251",
+          "ID": "6af0c0bd3838",
+          "MemPerc": "57.63%",
+          "MemUsage": "489.9MiB / 850MiB",
+          "Name": "quantos-clean-capacity-683a891953-kafka-1",
+          "NetIO": "35.8MB / 34.1MB",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "0B / 15.4MB",
+          "CPUPerc": "0.00%",
+          "Container": "1ae7a2069e35bac0dc917f45f5391e408de9afafa95bddb2815f2a08ffc69405",
+          "ID": "1ae7a2069e35",
+          "MemPerc": "26.89%",
+          "MemUsage": "137.7MiB / 512MiB",
+          "Name": "quantos-clean-capacity-683a891953-minio-1",
+          "NetIO": "15.2MB / 145kB",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "131kB / 359MB",
+          "CPUPerc": "8.53%",
+          "Container": "d5c1ce8fac432881e93ebbff846a71434892f486f4718bb2b0e40d8738fa9772",
+          "ID": "d5c1ce8fac43",
+          "MemPerc": "56.79%",
+          "MemUsage": "436.2MiB / 768MiB",
+          "Name": "quantos-clean-capacity-683a891953-mysql-1",
+          "NetIO": "11.5MB / 7.88MB",
+          "PIDs": "58"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.77%",
+          "Container": "0e930021635abce6184bef646c4e6bde447cfd98ffdb9c0c06fd737dc23c1296",
+          "ID": "0e930021635a",
+          "MemPerc": "2.24%",
+          "MemUsage": "3.582MiB / 160MiB",
+          "Name": "quantos-clean-capacity-683a891953-redis-1",
+          "NetIO": "738kB / 74.1kB",
+          "PIDs": "6"
+        }
+      ],
+      "docker_vm": {
+        "cpu_ticks": [
+          1900235,
+          1523,
+          321006,
+          29418233,
+          49713,
+          0,
+          13026,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 26661072,
+        "pressure": {
+          "cpu": "some avg10=0.00 avg60=0.00 avg300=0.00 total=566059901\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4428202\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3060825\n",
+          "io": "some avg10=0.36 avg60=0.07 avg300=0.10 total=117130269\nfull avg10=0.36 avg60=0.07 avg300=0.10 total=47590293\n"
+        }
+      },
+      "worker_container": {
+        "BlockIO": "0B / 26MB",
+        "CPUPerc": "30.11%",
+        "Container": "quantos-clean-capacity-683a891953-taskmanager",
+        "ID": "efa72074159f",
+        "MemPerc": "28.87%",
+        "MemUsage": "3.549GiB / 12.29GiB",
+        "Name": "quantos-clean-capacity-683a891953-taskmanager",
+        "NetIO": "0B / 0B",
+        "PIDs": "359"
+      },
+      "worker_vm": {
+        "cpu_ticks": [
+          10907,
+          195,
+          3167,
+          1490260,
+          4056,
+          0,
+          48,
+          0,
+          0,
+          0
+        ],
+        "available_memory_kib": 26944400,
+        "pressure": {
+          "cpu": "some avg10=13.44 avg60=3.14 avg300=0.77 total=7596377\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+          "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=78\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=78\n",
+          "io": "some avg10=0.00 avg60=0.02 avg300=1.24 total=30117940\nfull avg10=0.00 avg60=0.02 avg300=1.24 total=30057447\n"
+        }
+      }
+    }
+  ],
+  "run_id": "0344b7e06ce04bbeafe87ddd",
+  "window_to_state_consumer_p95_ms": 196.2961839999999,
+  "window_to_state_consumer_samples": 640,
+  "flink_window_output_rate": 36100.24708789269,
+  "feature_kafka_to_consumer_p95_ms": 421.371028,
+  "stores": {
+    "pending": {
+      "outbox": 0,
+      "ch_outbox": 0
+    },
+    "counts": {
+      "observations": 102400,
+      "features": 102400,
+      "states": 640,
+      "alerts": 72
+    },
+    "checksums": {
+      "observations": "2874560690861498750\t9714797169156940858",
+      "features": "2874560690861498750\t9714797169156940858"
+    },
+    "warning_days": [
+      "2020-06-09",
+      "2020-06-15",
+      "2020-07-29",
+      "2020-08-04",
+      "2020-08-15",
+      "2020-08-21",
+      "2020-08-27",
+      "2020-09-02",
+      "2020-09-08",
+      "2020-09-14",
+      "2020-09-20",
+      "2020-09-26",
+      "2020-10-02",
+      "2020-10-08",
+      "2020-10-14",
+      "2020-10-20",
+      "2020-11-20",
+      "2020-11-26",
+      "2020-12-02",
+      "2020-12-08",
+      "2020-12-14",
+      "2020-12-20",
+      "2020-12-26",
+      "2021-01-01",
+      "2021-01-07",
+      "2021-01-13",
+      "2021-01-19",
+      "2021-01-25",
+      "2021-02-04",
+      "2021-02-15",
+      "2021-02-21",
+      "2021-02-27",
+      "2021-03-05",
+      "2021-03-11",
+      "2021-04-04",
+      "2021-04-10",
+      "2021-04-16",
+      "2021-04-22",
+      "2021-04-30",
+      "2021-05-13",
+      "2021-06-03",
+      "2021-06-09",
+      "2021-06-15",
+      "2021-07-07",
+      "2021-07-13",
+      "2021-07-19",
+      "2021-07-25",
+      "2021-08-07",
+      "2021-08-13",
+      "2021-08-19",
+      "2021-08-25",
+      "2021-09-08",
+      "2021-09-14",
+      "2021-09-20",
+      "2021-09-26",
+      "2021-10-02",
+      "2021-10-08",
+      "2021-10-14",
+      "2021-10-20",
+      "2021-10-26",
+      "2021-11-01",
+      "2021-11-07",
+      "2021-12-02",
+      "2021-12-08",
+      "2021-12-14",
+      "2021-12-20",
+      "2021-12-26",
+      "2022-01-01",
+      "2022-01-07",
+      "2022-01-13",
+      "2022-01-19",
+      "2022-01-25"
+    ],
+    "materialization_wait_after_feature_completion_seconds": 0.03622784000253887,
+    "latest_day": "2022-03-10"
+  },
+  "max_probability_error": 1.9584334154387761e-13,
+  "steady": {
+    "seconds": 5.039539274999697,
+    "evaluated": false,
+    "minimum_five_second_sent_rate": 9524.680209978696,
+    "minimum_five_second_processed_rate": 0.0,
+    "feature_backlog_growth": 48000,
+    "five_second_intervals": 1
+  },
+  "oom_events": [],
+  "isolated_worker_removed": true,
+  "isolated_volumes_removed": true,
+  "correctness_passed": true,
+  "sustained_target_met": false
+}

@@ -2,20 +2,34 @@
 
 from __future__ import annotations
 import orjson as json
+import os
 import time
 from datetime import date
 from itertools import groupby
-from .payloads import wire
+from .payloads import wire, window_payload
 from .models import infer
 
 
-def transition(spec, card, artifact, latest, alpha, batch):
-    latest = dict(latest)
+def feature_delivery(rid, batch):
+    from .contracts import identity
+
     day = batch["day"]
-    changed = set()
+    key = "features:batch:" + identity([(rid, f["event_id"]) for f in batch["features"]])
+    return key, "features", wire({"feature_window": [rid, day]})
+
+
+def transition(spec, card, artifact, latest, alpha, batch):
+    core_ids = set(spec["core_ids"])
+    # The rolling cross-asset input only uses core series. Full observed features
+    # are kept separately in the window and the analytical delivery envelope.
+    latest = {sid: latest[sid] for sid in core_ids if sid in latest}
+    day = batch["day"]
+    advanced = False
     for feature in batch["features"]:
-        latest[feature["series_id"]] = feature
-        changed.add(feature["series_id"])
+        sid = feature["series_id"]
+        if sid in core_ids:
+            latest[sid] = feature
+            advanced = True
     core = [latest.get(sid) for sid in spec["core_ids"]]
     valid = all(
         f
@@ -30,7 +44,7 @@ def transition(spec, card, artifact, latest, alpha, batch):
     if (
         not batch.get("scored_in_flink")
         and valid
-        and changed.intersection(spec["core_ids"])
+        and advanced
         and "2020-01-01" <= day <= spec["end"]
         and (artifact.get("method") == "hmm" or day >= spec["start"])
     ):
@@ -85,14 +99,13 @@ def transition(spec, card, artifact, latest, alpha, batch):
         result,
         not batch.get("scored_in_flink")
         and valid
-        and changed.intersection(spec["core_ids"])
+        and advanced
         and "2020-01-01" <= day <= spec["end"],
     )
 
 
-def feature_group(batches, receipt=None):
+def feature_group(batches, receipt=None, *, compress=False):
     from .distributed import mysql, object_model, TOPICS
-    from .contracts import identity
 
     if not batches:
         return
@@ -149,7 +162,7 @@ def feature_group(batches, receipt=None):
                 spec, card, artifact, latest, alpha, batch
             )
             features.append(
-                (rid, day, wire({**batch, "latest": list(latest.values())}))
+                (rid, day, window_payload(batch, latest, compress=compress))
             )
             if valid and artifact.get("method") == "hmm":
                 filters.append((rid, day, wire(alpha)))
@@ -157,17 +170,9 @@ def feature_group(batches, receipt=None):
                 payload = wire(result)
                 results.append((rid, day, payload))
                 events.append(("state:" + rid + ":" + day, TOPICS[2], payload))
-            facts = [
-                {
-                    "id": f["event_id"],
-                    "run_id": rid,
-                    "day": day,
-                    "payload": wire(f),
-                }
-                for f in batch["features"]
-            ]
-            key = "features:batch:" + identity([(r["run_id"], r["id"]) for r in facts])
-            deliveries.append((key, "features", wire({"batch": facts})))
+            # Both the window and this reference commit in the same MySQL
+            # transaction. The materializer expands facts after the commit.
+            deliveries.append(feature_delivery(rid, batch))
             observations += len(batch["features"])
             existing.add(day)
             last_day = day
@@ -200,14 +205,21 @@ def feature_group(batches, receipt=None):
 
 
 def feature_messages(messages, role="features"):
+    chunk_size = int(os.getenv("CONTEST_FEATURE_TRANSACTION_WINDOWS", "16"))
+    if not 1 <= chunk_size <= 64:
+        raise ValueError("CONTEST_FEATURE_TRANSACTION_WINDOWS must be 1–64")
+    compress = os.getenv("CONTEST_FEATURE_WINDOW_COMPRESSION") == "1"
     for message in messages:
         message.value["_received_at_ns"] = time.time_ns()
     for _, group in groupby(messages, key=lambda m: m.value["stream_run_id"]):
         items = list(group)
-        for index in range(0, len(items), 16):
-            chunk = items[index : index + 16]
+        for index in range(0, len(items), chunk_size):
+            chunk = items[index : index + chunk_size]
             last = chunk[-1]
-            feature_group([m.value for m in chunk], (role, last.partition, last.offset))
+            feature_group(
+                [m.value for m in chunk], (role, last.partition, last.offset),
+                compress=compress,
+            )
 
 
 def warning_payloads(spec, results, previous_day=None):

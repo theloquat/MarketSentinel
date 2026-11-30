@@ -106,7 +106,7 @@ def test_stale_or_nonadvancing_core_does_not_advance_filter(setup):
 
 def test_wire_preserves_values_and_canonical_identity_and_rejects_nonfinite():
     import json
-    from marketlab.payloads import wire
+    from marketlab.payloads import wire, wire_bytes
     from marketlab.contracts import identity
 
     value = {
@@ -116,9 +116,10 @@ def test_wire_preserves_values_and_canonical_identity_and_rejects_nonfinite():
     before = identity(value)
     decoded = json.loads(wire(value))
     assert decoded == value and identity(decoded) == before
+    assert wire_bytes(value) == wire(value).encode("utf-8")
     for bad in [float("nan"), float("inf"), -float("inf")]:
         with pytest.raises(ValueError):
-            wire({"nested": [{"bad": bad}]})
+            wire_bytes({"nested": [{"bad": bad}]})
 
 
 def test_warning_cooldown_is_identical_across_microbatch_boundaries():
@@ -156,3 +157,41 @@ def test_replay_pacing_is_bounded_and_does_not_change_model_contract():
     for rate in (-1, 1, 499, 1_000_001, True, 1000.5):
         with pytest.raises(ValueError):
             ReplayRequest(**values, rate_per_second=rate)
+
+
+def test_outbox_push_does_not_mark_sent_until_kafka_acknowledges(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from marketlab import distributed
+
+    cursor, pipeline, publisher = Mock(), Mock(), Mock()
+    cursor.fetchall.return_value = [{
+        "id": "persisted-state:fixture:2020-01-01",
+        "topic": distributed.TOPICS[5],
+        "payload": '{"run_id":"fixture","day":"2020-01-01","features":{"value":1.5}}',
+    }]
+    committed = Mock()
+    connection = SimpleNamespace(cursor=lambda: nullcontext(cursor), commit=committed)
+    monkeypatch.setattr(distributed, "mysql", lambda: nullcontext(connection))
+    redis = Mock()
+    redis.pipeline.return_value = pipeline
+    monkeypatch.setattr(distributed, "cache", lambda: redis)
+
+    def kafka_acknowledgement(timeout):
+        assert timeout == 30
+        pipeline.execute.assert_called_once()
+        committed.assert_not_called()
+        raise TimeoutError("Kafka acknowledgement delayed")
+
+    publisher.send.return_value.get.side_effect = kafka_acknowledgement
+    with pytest.raises(TimeoutError):
+        distributed.drain(publisher, "alerts")
+    assert cursor.execute.call_count == 1
+    committed.assert_not_called()
+
+    publisher.send.return_value.get.side_effect = None
+    assert distributed.drain(publisher, "alerts") == 1
+    assert "UPDATE outbox SET sent=TRUE" in cursor.execute.call_args.args[0]
+    committed.assert_called_once()

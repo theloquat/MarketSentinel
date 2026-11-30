@@ -24,6 +24,7 @@
 - [使用入门](docs/使用入门.md) · [使用与验收](docs/release/使用与验收.md) · [答辩速读](docs/release/答辩速读.md)
 - [架构与接口](docs/release/架构与接口.md) · [数据与模型卡](docs/release/数据与模型卡.md)
 - [性能与测试](docs/release/性能与测试报告.md) · [原始验证报告](docs/contest/) · [架构决策](docs/adr/)
+- [第二阶段技术学习报告](docs/release/MarketStateLab-第二阶段技术学习报告.md)
 - [产品及技术方案 PDF](output/pdf/MarketStateLab-产品及技术方案.pdf) · [视频脚本](docs/release/视频脚本与验收清单.md)
 
 ## 开发验证

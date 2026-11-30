@@ -71,8 +71,6 @@ async def websocket_events(ws: WebSocket):
                 data = json.loads(message["data"])
                 data["browser_push_at_ns"] = time.time_ns()
                 await asyncio.wait_for(ws.send_json(data), timeout=5)
-            else:
-                await asyncio.sleep(0.05)
     except (WebSocketDisconnect, RuntimeError, asyncio.TimeoutError):
         pass
     finally:

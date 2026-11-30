@@ -14,9 +14,14 @@ import org.apache.flink.util.*;
 /** Optional compiled inference, configured by a hash-verified immutable run event. */
 public final class RunInference extends KeyedProcessFunction<String, String, String> {
   static final OutputTag<String> STATES = new OutputTag<String>("compiled-states") {};
+  private final boolean projected;
   private transient ValueState<String> config, alpha, lastDay;
   private transient MapState<String, String> latest;
   private transient Map<String, FrozenScorer> scorers;
+
+  public RunInference(boolean projected) {
+    this.projected = projected;
+  }
 
   @Override
   public void open(OpenContext context) {
@@ -62,18 +67,13 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
     }
     String stored = config.value();
     if (stored == null) {
+      if (projected) throw new IllegalStateException("Missing frozen configuration for projected inference");
       out.collect(raw);
       return;
     }
     JsonNode c = MarketFeatures.parse(stored), spec = c.path("spec"), card = c.path("card");
     String day = batch.path("day").asText();
     if (lastDay.value() != null && day.compareTo(lastDay.value()) <= 0) return;
-    Set<String> changed = new HashSet<>();
-    for (JsonNode f : batch.path("features")) {
-      String sid = f.path("series_id").asText();
-      latest.put(sid, f.toString());
-      changed.add(sid);
-    }
     String modelId = spec.path("model_id").asText(),
         cacheKey = modelId + ":" + card.path("artifact_hash").asText();
     FrozenScorer scorer = scorers.get(cacheKey);
@@ -82,6 +82,23 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
       scorers.put(cacheKey, scorer);
     }
     JsonNode artifact = scorer.artifact;
+    // The complete window still goes to Kafka. The ordered scorer only needs
+    // assets used by the frozen model or its data-readiness checks.
+    Set<String> modelSeries = new HashSet<>();
+    spec.path("core_ids").forEach(id -> modelSeries.add(id.asText()));
+    for (JsonNode field : artifact.path("columns")) {
+      String column = field.asText();
+      int split = column.lastIndexOf(':');
+      if (split >= 0) modelSeries.add(column.substring(0, split));
+    }
+    Set<String> changed = new HashSet<>();
+    for (JsonNode f : batch.path("features")) {
+      String sid = f.path("series_id").asText();
+      if (modelSeries.contains(sid)) {
+        latest.put(sid, f.toString());
+        changed.add(sid);
+      }
+    }
     boolean valid = true, advanced = false;
     List<JsonNode> core = new ArrayList<>();
     for (JsonNode id : spec.path("core_ids")) {
@@ -157,7 +174,9 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
       }
     }
     lastDay.update(day);
-    batch.put("scored_in_flink", true);
-    out.collect(batch.toString());
+    if (!projected) {
+      batch.put("scored_in_flink", true);
+      out.collect(batch.toString());
+    }
   }
 }

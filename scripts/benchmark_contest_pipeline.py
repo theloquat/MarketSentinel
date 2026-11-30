@@ -10,7 +10,7 @@ import numpy as np
 import websockets
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "http://127.0.0.1:18080"
+BASE = os.getenv("BENCH_BASE_URL", "http://127.0.0.1:18080")
 
 
 def quantiles(values):
@@ -25,9 +25,11 @@ def quantiles(values):
 
 
 async def main():
+    configured_rate = int(os.getenv("BENCH_RATE", "0"))
+    workspace = Path(os.getenv("BENCH_WORKSPACE", ROOT / ".quantos-contest"))
     password = next(
         r
-        for r in (ROOT / ".quantos-contest/access/credentials.txt")
+        for r in (workspace / "access/credentials.txt")
         .read_text()
         .splitlines()
         if r.startswith("admin ")
@@ -100,7 +102,7 @@ async def main():
                 "/api/lab/stream",
                 json={
                     **spec,
-                    "rate_per_second": int(os.getenv("BENCH_RATE", "0")),
+                    "rate_per_second": configured_rate,
                 },
             )
             response.raise_for_status()
@@ -120,6 +122,9 @@ async def main():
                     if candidate != run_id:
                         continue
                     rid = candidate
+                    if d["event_id"] in results:
+                        continue
+                    received_at_ns = time.time_ns()
                     timing = state.get("timing", {})
                     results[d["event_id"]] = {
                         "day": state["day"],
@@ -148,12 +153,12 @@ async def main():
                             else None
                         ),
                         "redis_ws_client_ms": (
-                            (time.time_ns() - d["published_at_ns"]) / 1e6
+                            (received_at_ns - d["published_at_ns"]) / 1e6
                             if d.get("published_at_ns")
                             else None
                         ),
                         "e2e_ms": (
-                            (time.time_ns() - timing["window_triggered_at_ns"]) / 1e6
+                            (received_at_ns - timing["window_triggered_at_ns"]) / 1e6
                             if timing.get("window_triggered_at_ns")
                             else None
                         ),
@@ -186,7 +191,7 @@ async def main():
                             else None
                         ),
                         "after_inference_to_client_ms": (
-                            (time.time_ns() - timing["inference_finished_at_ns"]) / 1e6
+                            (received_at_ns - timing["inference_finished_at_ns"]) / 1e6
                             if timing.get("inference_finished_at_ns")
                             else None
                         ),
@@ -236,14 +241,18 @@ async def main():
                 }
             progress = (await c.get("/api/lab/stream/" + run_id + "/progress")).json()
             input_records = progress["payload"]["input_records"]
+            delays = [s["e2e_ms"] for s in results.values() if s["e2e_ms"] is not None]
             report = {
                 "run_id": rid,
                 "model_id": model_id,
                 "input_records": input_records,
                 "scenario": os.getenv(
-                    "BENCH_SCENARIO", "independent maximum-speed replay"
+                    "BENCH_SCENARIO",
+                    f"independent replay at {configured_rate} observations/s"
+                    if configured_rate
+                    else "independent maximum-speed replay",
                 ),
-                "configured_input_rate": int(os.getenv("BENCH_RATE", "0")),
+                "configured_input_rate": configured_rate,
                 "batch_stream_parity": parity,
                 "effective_observations_per_second": input_records
                 / (time.monotonic() - started),
@@ -253,9 +262,14 @@ async def main():
                 "expected_states": len(expected),
                 "seconds": time.monotonic() - started,
                 "scope": "actual official historical replay at configured input rate (0=unpaced); end-to-end window-trigger in Flink -> calculation -> Kafka -> model/MySQL -> outbox/Kafka/Redis -> WS/Java -> client; excludes event-time day waiting and source ingress before watermark",
-                "end_to_end": quantiles(
-                    [r["e2e_ms"] for r in results.values() if r["e2e_ms"] is not None]
-                ),
+                "end_to_end": {
+                    **quantiles(delays),
+                    "samples": len(delays),
+                    "max_ms": max(delays, default=None),
+                    "at_or_above_100_ms": sum(delay >= 100 for delay in delays),
+                },
+                "end_to_end_target_met": len(delays) == len(expected)
+                and all(0 <= delay < 100 for delay in delays),
                 "feature": quantiles(
                     [
                         r["feature_ms"]
@@ -284,7 +298,7 @@ async def main():
                 "snapshots": list(results.values()),
                 "paid_calls": 0,
             }
-            path = ROOT / (
+            path = Path(os.environ["BENCH_REPORT"]) if "BENCH_REPORT" in os.environ else ROOT / (
                 "docs/contest/performance-pipeline-"
                 + time.strftime("%Y%m%d-%H%M%S")
                 + ".json"
@@ -297,6 +311,10 @@ async def main():
             )
             if len(results) != len(expected) or parity is None:
                 raise RuntimeError("Incomplete measured delivery; raw report retained")
+            if os.getenv("BENCH_REQUIRE_LATENCY") == "1" and not report["end_to_end_target_met"]:
+                raise RuntimeError(
+                    "End-to-end latency target missed; raw report retained"
+                )
 
 
 if __name__ == "__main__":

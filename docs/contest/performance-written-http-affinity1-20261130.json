@@ -1,0 +1,58 @@
+{
+  "created_at": "2026-11-30T15:04:34.963Z",
+  "client": "Node built-in http / 6 worker threads / keepalive / body read and JSON validated",
+  "users": 120,
+  "request_pattern": "120 authenticated users, uniformly staggered arrivals, one request each second for 90 seconds",
+  "successful_requests": 10800,
+  "errors": [],
+  "endpoint_latency": {
+    "/api/features/latest/0cf7aafe71114b729ffce45c": {
+      "p50_ms": 1.0417500000003201,
+      "p95_ms": 3.662333000000217,
+      "p99_ms": 12.646583000001556
+    },
+    "/api/models/fb4f72fd1d4fcfce6614467c": {
+      "p50_ms": 1.0312080000003334,
+      "p95_ms": 3.819167000001471,
+      "p99_ms": 9.516958000000159
+    },
+    "/api/alerts/0cf7aafe71114b729ffce45c": {
+      "p50_ms": 2.067125000001397,
+      "p95_ms": 8.73858299999847,
+      "p99_ms": 20.66729199999827
+    },
+    "/graphql": {
+      "p50_ms": 1.4476250000006985,
+      "p95_ms": 20.11320799999885,
+      "p99_ms": 57.18725000000268
+    }
+  },
+  "client_latency": {
+    "p50_ms": 1.4156670000011218,
+    "p95_ms": 8.586624999996275,
+    "p99_ms": 31.824874999999338
+  },
+  "gateway_duration": {
+    "p50_ms": 0.137583,
+    "p95_ms": 5.623041,
+    "p99_ms": 22.816375
+  },
+  "auth": {
+    "p50_ms": 0.083875,
+    "p95_ms": 0.261666,
+    "p99_ms": 0.568833
+  },
+  "revocation": {
+    "p50_ms": 0.063833,
+    "p95_ms": 0.211792,
+    "p99_ms": 0.494125
+  },
+  "queue": {
+    "p50_ms": 0.020334,
+    "p95_ms": 0.079166,
+    "p99_ms": 0.375584
+  },
+  "effective_requests_per_second": 120,
+  "raw_pipeline_throughput_measured": false,
+  "paid_calls": 0
+}

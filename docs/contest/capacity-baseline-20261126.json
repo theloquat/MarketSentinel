@@ -1,0 +1,264 @@
+{
+  "scope": "synthetic daily fixtures; full contest Kafka/Flink/HMM/MySQL/ClickHouse/Redis stack",
+  "runtime": "macOS-27.0.1-arm64-arm-64bit",
+  "synthetic": true,
+  "paid_calls": 0,
+  "series": 128,
+  "days": 900,
+  "observations": 115200,
+  "requested_rate": 0,
+  "minimum_steady_seconds": 10,
+  "samples": [
+    {
+      "seconds": 0.33134800009429455,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 1.3405922499950975,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 2.3586625000461936,
+      "status": "publishing",
+      "sent": 2000,
+      "processed": 1408
+    },
+    {
+      "seconds": 3.3732242081314325,
+      "status": "publishing",
+      "sent": 7500,
+      "processed": 6784
+    },
+    {
+      "seconds": 4.386591332964599,
+      "status": "publishing",
+      "sent": 15500,
+      "processed": 13440
+    },
+    {
+      "seconds": 5.402453541988507,
+      "status": "publishing",
+      "sent": 23000,
+      "processed": 19840
+    },
+    {
+      "seconds": 6.414101667003706,
+      "status": "publishing",
+      "sent": 29000,
+      "processed": 26240
+    },
+    {
+      "seconds": 7.429209625115618,
+      "status": "publishing",
+      "sent": 35500,
+      "processed": 32640
+    },
+    {
+      "seconds": 8.451654375065118,
+      "status": "publishing",
+      "sent": 43500,
+      "processed": 40320
+    },
+    {
+      "seconds": 9.468853417085484,
+      "status": "publishing",
+      "sent": 52000,
+      "processed": 46720
+    },
+    {
+      "seconds": 10.483384917024523,
+      "status": "publishing",
+      "sent": 57500,
+      "processed": 51840
+    },
+    {
+      "seconds": 11.500649916939437,
+      "status": "publishing",
+      "sent": 64500,
+      "processed": 58240
+    },
+    {
+      "seconds": 12.511385458055884,
+      "status": "publishing",
+      "sent": 71500,
+      "processed": 64640
+    },
+    {
+      "seconds": 13.521997750038281,
+      "status": "publishing",
+      "sent": 78500,
+      "processed": 71040
+    },
+    {
+      "seconds": 14.532443708041683,
+      "status": "publishing",
+      "sent": 86500,
+      "processed": 77440
+    },
+    {
+      "seconds": 15.545196917140856,
+      "status": "publishing",
+      "sent": 94000,
+      "processed": 83840
+    },
+    {
+      "seconds": 16.55885220807977,
+      "status": "publishing",
+      "sent": 101000,
+      "processed": 90240
+    },
+    {
+      "seconds": 17.57608712511137,
+      "status": "publishing",
+      "sent": 107000,
+      "processed": 95360
+    },
+    {
+      "seconds": 18.589431083062664,
+      "status": "publishing",
+      "sent": 114500,
+      "processed": 101760
+    },
+    {
+      "seconds": 19.607687667012215,
+      "status": "published",
+      "sent": 115200,
+      "processed": 108160
+    },
+    {
+      "seconds": 20.621683083008975,
+      "status": "features_completed",
+      "sent": 115200,
+      "processed": 115200
+    }
+  ],
+  "checks": {
+    "observations_and_features": true,
+    "state_days_and_probabilities": true,
+    "warning_days": true,
+    "columnar_states_and_alerts": true,
+    "redis_current": true,
+    "outboxes_drained": true
+  },
+  "project": "quantos-clean-capacity-45d08ee298",
+  "image_ids": {
+    "quantos-contest:local": "sha256:5dec564a1309e949e8ec489b99f7ec243a145bd2ddf401d8ae4be86bf14e968e",
+    "quantos-flink:local": "sha256:19f8ee160612047f7cd4c03c86548328ea76467427ecf9ca05d74e51bbc1f96f",
+    "quantos-gateway:local": "sha256:39d1e4b3a805953a9ae951ebae87ae96fb5cd5a18c2b41a152eba83ee5a60431"
+  },
+  "run_id": "79b15d5bc1674ae39df8fbce",
+  "stores": {
+    "pending": {
+      "outbox": 0,
+      "ch_outbox": 0
+    },
+    "counts": {
+      "observations": 115200,
+      "features": 115200,
+      "states": 740,
+      "alerts": 83
+    },
+    "warning_days": [
+      "2020-06-09",
+      "2020-06-15",
+      "2020-07-29",
+      "2020-08-04",
+      "2020-08-15",
+      "2020-08-21",
+      "2020-08-27",
+      "2020-09-02",
+      "2020-09-08",
+      "2020-09-14",
+      "2020-09-20",
+      "2020-09-26",
+      "2020-10-02",
+      "2020-10-08",
+      "2020-10-14",
+      "2020-10-20",
+      "2020-11-20",
+      "2020-11-26",
+      "2020-12-02",
+      "2020-12-08",
+      "2020-12-14",
+      "2020-12-20",
+      "2020-12-26",
+      "2021-01-01",
+      "2021-01-07",
+      "2021-01-13",
+      "2021-01-19",
+      "2021-01-25",
+      "2021-02-04",
+      "2021-02-15",
+      "2021-02-21",
+      "2021-02-27",
+      "2021-03-05",
+      "2021-03-11",
+      "2021-04-04",
+      "2021-04-10",
+      "2021-04-16",
+      "2021-04-22",
+      "2021-04-30",
+      "2021-05-13",
+      "2021-06-03",
+      "2021-06-09",
+      "2021-06-15",
+      "2021-07-07",
+      "2021-07-13",
+      "2021-07-19",
+      "2021-07-25",
+      "2021-08-07",
+      "2021-08-13",
+      "2021-08-19",
+      "2021-08-25",
+      "2021-09-08",
+      "2021-09-14",
+      "2021-09-20",
+      "2021-09-26",
+      "2021-10-02",
+      "2021-10-08",
+      "2021-10-14",
+      "2021-10-20",
+      "2021-10-26",
+      "2021-11-01",
+      "2021-11-07",
+      "2021-12-02",
+      "2021-12-08",
+      "2021-12-14",
+      "2021-12-20",
+      "2021-12-26",
+      "2022-01-01",
+      "2022-01-07",
+      "2022-01-13",
+      "2022-01-19",
+      "2022-01-25",
+      "2022-03-14",
+      "2022-03-20",
+      "2022-03-26",
+      "2022-04-01",
+      "2022-04-07",
+      "2022-04-13",
+      "2022-05-14",
+      "2022-05-20",
+      "2022-05-26",
+      "2022-06-01",
+      "2022-06-07"
+    ],
+    "latest_day": "2022-06-18"
+  },
+  "max_probability_error": 3.275157922644212e-13,
+  "steady": {
+    "seconds": 16.23076858301647,
+    "evaluated": true,
+    "minimum_five_second_sent_rate": 6606.782103329989,
+    "minimum_five_second_processed_rate": 6065.510274736473,
+    "feature_backlog_growth": 12148,
+    "five_second_intervals": 3
+  },
+  "isolated_volumes_removed": true,
+  "correctness_passed": true,
+  "sustained_target_met": false
+}

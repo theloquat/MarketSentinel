@@ -1,0 +1,13 @@
+{
+  "run_id": "03ae87c7d3ac458ba7c15e73",
+  "scope": "Redis GET, JSON decode and actual model input feature extraction; all reads matched MySQL",
+  "feature_count": 16,
+  "reads": 1000,
+  "payload_bytes": 3384,
+  "p50_ms": 0.056125,
+  "p95_ms": 0.0784749999999999,
+  "p99_ms": 0.12972116999999997,
+  "max_ms": 0.27025,
+  "at_or_above_10_ms": 0,
+  "paid_calls": 0
+}

@@ -1,0 +1,247 @@
+{
+  "scope": "synthetic daily fixtures; full contest Kafka/Flink/HMM/MySQL/ClickHouse/Redis stack",
+  "runtime": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "synthetic": true,
+  "paid_calls": 0,
+  "series": 128,
+  "days": 600,
+  "observations": 76800,
+  "requested_rate": 5000,
+  "minimum_steady_seconds": 60,
+  "kafka_batch_size": 128,
+  "kafka_retention_mib": 512,
+  "flink_buffer_timeout_ms": 1,
+  "flink_parallel_days": false,
+  "flink_process_memory_mib": 1024,
+  "feature_transaction_windows": 16,
+  "compress_feature_windows": false,
+  "external_materializer": false,
+  "asset_partitions": 1,
+  "feature_writers": 1,
+  "feature_writer_mode": "process",
+  "arrow_publisher": false,
+  "parallel_publisher": false,
+  "direct_columnar": false,
+  "publisher_commit_rows": 2000,
+  "samples": [
+    {
+      "seconds": 0.3927562279995982,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 1.4002183509992392,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 2.4069101739996768,
+      "status": "publishing",
+      "sent": 0,
+      "processed": 0
+    },
+    {
+      "seconds": 3.4153242389993466,
+      "status": "publishing",
+      "sent": 2000,
+      "processed": 1920
+    },
+    {
+      "seconds": 4.4229984189996685,
+      "status": "publishing",
+      "sent": 8000,
+      "processed": 8448
+    },
+    {
+      "seconds": 5.430193901999701,
+      "status": "publishing",
+      "sent": 12000,
+      "processed": 13568
+    },
+    {
+      "seconds": 6.438107578999734,
+      "status": "publishing",
+      "sent": 18000,
+      "processed": 18560
+    },
+    {
+      "seconds": 7.445896090999668,
+      "status": "publishing",
+      "sent": 22000,
+      "processed": 23552
+    },
+    {
+      "seconds": 8.452884973999971,
+      "status": "publishing",
+      "sent": 28000,
+      "processed": 28672
+    },
+    {
+      "seconds": 9.460784950999368,
+      "status": "publishing",
+      "sent": 32000,
+      "processed": 33664
+    },
+    {
+      "seconds": 10.468229447999875,
+      "status": "publishing",
+      "sent": 38000,
+      "processed": 38656
+    },
+    {
+      "seconds": 11.476608962999308,
+      "status": "publishing",
+      "sent": 42000,
+      "processed": 43776
+    },
+    {
+      "seconds": 12.48387380999975,
+      "status": "publishing",
+      "sent": 48000,
+      "processed": 48768
+    },
+    {
+      "seconds": 13.490949923999324,
+      "status": "publishing",
+      "sent": 52000,
+      "processed": 53760
+    },
+    {
+      "seconds": 14.49790036200011,
+      "status": "publishing",
+      "sent": 58000,
+      "processed": 58880
+    },
+    {
+      "seconds": 15.504734834999908,
+      "status": "publishing",
+      "sent": 64000,
+      "processed": 63872
+    },
+    {
+      "seconds": 16.512794072999895,
+      "status": "publishing",
+      "sent": 68000,
+      "processed": 68864
+    },
+    {
+      "seconds": 17.520507213999736,
+      "status": "publishing",
+      "sent": 74000,
+      "processed": 73984
+    },
+    {
+      "seconds": 18.527330412999618,
+      "status": "features_completed",
+      "sent": 76800,
+      "processed": 76800
+    }
+  ],
+  "checks": {
+    "observations_and_features": true,
+    "observation_feature_ids": true,
+    "rolling_feature_samples": true,
+    "state_days_and_probabilities": true,
+    "state_labels": true,
+    "warning_days": true,
+    "columnar_states_and_alerts": true,
+    "redis_current": true,
+    "outboxes_drained": true
+  },
+  "project": "quantos-clean-capacity-6dd7b2c460",
+  "image_ids": {
+    "quantos-contest:local": "sha256:0fb8b3c7444a01d4ac7ade7a617b7a17a9fc0865f06b75a2eeb381626e631503",
+    "quantos-flink:local": "sha256:ed6435da8def1edf82edf44a9c53b9d9dd8b776803421397ff66b91c3dad8a99",
+    "quantos-gateway:local": "sha256:1ff93c5b4eb61e4c9900edd89d65953b188a83140a45993c4c87b6f1fb8aa29f"
+  },
+  "docker": {
+    "logical_cpus": 16,
+    "memory_bytes": 66196963328
+  },
+  "run_id": "8e26a82eb6cf41d991c8510b",
+  "flink_window_output_rate": 5129.934430616888,
+  "feature_kafka_to_consumer_p95_ms": 18.768206449999994,
+  "stores": {
+    "pending": {
+      "outbox": 0,
+      "ch_outbox": 0
+    },
+    "counts": {
+      "observations": 76800,
+      "features": 76800,
+      "states": 440,
+      "alerts": 50
+    },
+    "checksums": {
+      "observations": "1491003755568036471\t15254214883432137929",
+      "features": "1491003755568036471\t15254214883432137929"
+    },
+    "warning_days": [
+      "2020-06-09",
+      "2020-06-15",
+      "2020-07-29",
+      "2020-08-04",
+      "2020-08-15",
+      "2020-08-21",
+      "2020-08-27",
+      "2020-09-02",
+      "2020-09-08",
+      "2020-09-14",
+      "2020-09-20",
+      "2020-09-26",
+      "2020-10-02",
+      "2020-10-08",
+      "2020-10-14",
+      "2020-10-20",
+      "2020-11-20",
+      "2020-11-26",
+      "2020-12-02",
+      "2020-12-08",
+      "2020-12-14",
+      "2020-12-20",
+      "2020-12-26",
+      "2021-01-01",
+      "2021-01-07",
+      "2021-01-13",
+      "2021-01-19",
+      "2021-01-25",
+      "2021-02-04",
+      "2021-02-15",
+      "2021-02-21",
+      "2021-02-27",
+      "2021-03-05",
+      "2021-03-11",
+      "2021-04-04",
+      "2021-04-10",
+      "2021-04-16",
+      "2021-04-22",
+      "2021-04-30",
+      "2021-05-13",
+      "2021-06-03",
+      "2021-06-09",
+      "2021-06-15",
+      "2021-07-07",
+      "2021-07-13",
+      "2021-07-19",
+      "2021-07-25",
+      "2021-08-07",
+      "2021-08-13",
+      "2021-08-19"
+    ],
+    "latest_day": "2021-08-22"
+  },
+  "max_probability_error": 2.657318809440312e-13,
+  "steady": {
+    "seconds": 10.075625684999977,
+    "evaluated": false,
+    "minimum_five_second_sent_rate": 4763.733742655121,
+    "minimum_five_second_processed_rate": 4979.6896723221535,
+    "feature_backlog_growth": -1840,
+    "five_second_intervals": 2
+  },
+  "isolated_volumes_removed": true,
+  "correctness_passed": true,
+  "sustained_target_met": false
+}

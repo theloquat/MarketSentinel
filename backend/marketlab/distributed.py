@@ -14,11 +14,12 @@ import os
 import time
 import threading
 import uuid
+import zlib
 from functools import lru_cache
 from datetime import date, timedelta
+from collections import Counter
 
 import httpx
-import pandas as pd
 import redis
 from kafka import KafkaConsumer, KafkaProducer
 from kafka.admin import KafkaAdminClient, NewTopic
@@ -26,10 +27,7 @@ from kafka.errors import TopicAlreadyExistsError
 from minio import Minio
 
 from .contracts import canonical, identity, utcnow
-from .payloads import wire
-from .features import CORE_NAMES
-from .models import load
-from .storage import Lab
+from .payloads import wire, wire_bytes, window_features
 
 TOPICS = [
     "quantos.observations.v1",
@@ -39,6 +37,15 @@ TOPICS = [
     "quantos.late.v1",
     "quantos.persisted-states.v1",
 ]
+OBSERVATION_BATCH_PREFIX = b"marketlab-observations-v1\n"
+MAX_REPLAY_BLOCK_ROWS = 200_000
+
+
+def observation_partitions():
+    count = int(os.getenv("CONTEST_OBSERVATION_PARTITIONS", "1"))
+    if not 1 <= count <= 8:
+        raise ValueError("CONTEST_OBSERVATION_PARTITIONS must be 1–8")
+    return count
 
 
 def password():
@@ -76,6 +83,7 @@ def object_model(model_id, expected_hash):
     return artifact
 
 
+@lru_cache(maxsize=1)
 def cache():
     return redis.Redis(
         host=os.getenv("CONTEST_REDIS_HOST", "127.0.0.1"),
@@ -117,24 +125,29 @@ def ch(query, data=None, database="quantos"):
             time.sleep(0.5 * (2**attempt))
 
 
-def producer(linger_ms=10):
+def producer(linger_ms=10, *, compression="gzip"):
     return KafkaProducer(
         bootstrap_servers=os.getenv("CONTEST_KAFKA", "127.0.0.1:19092"),
         acks="all",
         retries=10,
         max_in_flight_requests_per_connection=1,
-        value_serializer=lambda v: wire(v).encode(),
-        compression_type="gzip",
+        value_serializer=lambda v: v if isinstance(v, bytes) else wire_bytes(v),
+        compression_type=compression,
         linger_ms=linger_ms,
     )
 
 
 def bootstrap():
+    retention_bytes = int(os.getenv("CONTEST_KAFKA_RETENTION_BYTES", str(512 * 1024**2)))
+    if not 512 * 1024**2 <= retention_bytes <= 32 * 1024**3:
+        raise ValueError("Kafka topic retention must be 512 MiB–32 GiB per partition")
     with mysql() as c, c.cursor() as cur:
         for ddl in [
             "CREATE TABLE IF NOT EXISTS lab_meta(id VARCHAR(80) PRIMARY KEY, payload LONGTEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS stream_runs(id VARCHAR(40) PRIMARY KEY,payload LONGTEXT NOT NULL,status VARCHAR(30),sent BIGINT DEFAULT 0,processed BIGINT DEFAULT 0,error TEXT)",
             "CREATE TABLE IF NOT EXISTS day_features(run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT NOT NULL,PRIMARY KEY(run_id,day))",
+            "CREATE TABLE IF NOT EXISTS feature_window_receipts(run_id VARCHAR(40),day VARCHAR(10),observations INT NOT NULL,PRIMARY KEY(run_id,day))",
+            "CREATE TABLE IF NOT EXISTS replay_shards(run_id VARCHAR(40),shard INT,sent BIGINT NOT NULL,PRIMARY KEY(run_id,shard))",
             "CREATE TABLE IF NOT EXISTS stream_results(run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT NOT NULL,PRIMARY KEY(run_id,day))",
             "CREATE TABLE IF NOT EXISTS stream_alerts(id VARCHAR(64) PRIMARY KEY,run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT,disposition VARCHAR(20) DEFAULT 'open',note TEXT)",
             "CREATE TABLE IF NOT EXISTS outbox(id VARCHAR(100) PRIMARY KEY,topic VARCHAR(80),payload LONGTEXT,sent BOOLEAN DEFAULT FALSE)",
@@ -167,17 +180,19 @@ def bootstrap():
                 [
                     NewTopic(
                         topic,
-                        num_partitions=1,
+                        num_partitions=observation_partitions() if topic == TOPICS[0] else 1,
                         replication_factor=1,
                         topic_configs={
                             "retention.ms": "604800000",
-                            "retention.bytes": "536870912",
+                            "retention.bytes": str(retention_bytes),
                         },
                     )
                 ]
             )
         except TopicAlreadyExistsError:
-            pass
+            if topic == TOPICS[0] and observation_partitions() > 1:
+                if len(admin.describe_topics([topic])[0]["partitions"]) != observation_partitions():
+                    raise RuntimeError("Sharded replay requires a fresh observation topic")
     admin.close()
     print("bootstrap ready", flush=True)
 
@@ -201,6 +216,9 @@ def start_stream(
     cooldown=5,
     rate_per_second=0,
 ):
+    from .features import CORE_NAMES
+    from .models import load
+
     card, artifact = load(lab, model_id)
     if start > end:
         raise ValueError("start after end")
@@ -326,6 +344,96 @@ def publish(lab, rid, max_records=None):
             lock.execute("SELECT RELEASE_LOCK('quantos_stream_publisher')")
 
 
+def replay_blocks(paths, end, *, block_rows=None, arrow=False):
+    block_rows = block_rows or MAX_REPLAY_BLOCK_ROWS
+    counts = Counter()
+    if arrow:
+        import pyarrow.compute as pc
+        import pyarrow.parquet as parquet
+
+        filters = [("available_date", ">=", "2019-10-01"), ("available_date", "<=", end)]
+        for path in paths:
+            available = parquet.read_table(path, columns=["available_date"], filters=filters)
+            frequency = pc.value_counts(available["available_date"])
+            days = frequency.field("values").to_pylist()
+            counts.update(dict(zip(days, frequency.field("counts").to_pylist())))
+    else:
+        import pandas as pd
+
+        for path in paths:
+            available = pd.read_parquet(path, columns=["available_date"])["available_date"]
+            eligible = available[(available >= "2019-10-01") & (available <= end)]
+            counts.update(eligible.value_counts().to_dict())
+    blocks = []
+    low = high = None
+    size = 0
+    for day, n in sorted(counts.items()):
+        if size and size + n > block_rows:
+            blocks.append((low, high, size))
+            low, size = None, 0
+        low = low or day
+        high = day
+        size += n
+    if size:
+        blocks.append((low, high, size))
+    return sum(counts.values()), len(counts), blocks
+
+
+def replay_rows(paths, blocks, start, stop, *, arrow=False):
+    if not arrow:
+        import pandas as pd
+
+    cursor = 0
+    dataset = None
+    for low, high, size in blocks:
+        if cursor >= stop:
+            return
+        if cursor + size > start:
+            filters = [("available_date", ">=", low), ("available_date", "<=", high)]
+            if arrow:
+                if dataset is None:
+                    import pyarrow as pa
+                    import pyarrow.dataset as ds
+                    import pyarrow.parquet as parquet
+
+                    # Keep the same union of source columns as concat_tables.
+                    # One scanner dataset per shard lets Arrow reuse metadata
+                    # and scan fragments in parallel for each bounded date block.
+                    schema = pa.unify_schemas([parquet.read_schema(path) for path in paths])
+                    dataset = ds.dataset(paths, format="parquet", schema=schema)
+                    available = ds.field("available_date")
+                table = dataset.to_table(
+                    filter=(available >= low) & (available <= high),
+                    batch_readahead=2,
+                    fragment_readahead=2,
+                ).sort_by([("available_date", "ascending"), ("series_id", "ascending")])
+                if len(table) != size:
+                    raise ValueError("Replay input no longer matches its immutable snapshot")
+                begin = max(0, start - cursor)
+                length = min(size, stop - cursor) - begin
+                for batch in table.slice(begin, length).to_batches(max_chunksize=4096):
+                    yield from batch.to_pylist()
+                del table
+                cursor += size
+                continue
+            frames = [
+                pd.read_parquet(path, filters=filters)
+                for path in paths
+            ]
+            frame = pd.concat(frames, ignore_index=True).sort_values(
+                ["available_date", "series_id"]
+            )
+            if len(frame) != size:
+                raise ValueError("Replay input no longer matches its immutable snapshot")
+            part = frame.iloc[max(0, start - cursor): stop - cursor]
+            columns = list(part.columns)
+            for values in part.itertuples(index=False, name=None):
+                yield dict(zip(columns, values))
+            # Release the current block before loading another one.
+            del part, frame, frames
+        cursor += size
+
+
 def _publish(lab, rid, max_records=None):
     with mysql() as c, c.cursor() as cur:
         cur.execute("SELECT * FROM stream_runs WHERE id=%s", (rid,))
@@ -333,31 +441,67 @@ def _publish(lab, rid, max_records=None):
     if not row:
         raise ValueError("stream run not found")
     spec = json.loads(row["payload"])
-    frames = []
-    for s in lab.series(spec["dataset_id"]):
-        if s["status"] != "ready":
-            continue
-        f = pd.read_parquet(lab.root / s["path"])
-        # Include genuine past observations for rolling warmup. Never future rows.
-        f = f[(f.available_date >= "2019-10-01") & (f.available_date <= spec["end"])]
-        frames.append(f)
-    frame = (
-        pd.concat(frames)
-        .sort_values(["available_date", "series_id"])
-        .reset_index(drop=True)
-    )
-    spec["input_records"] = len(frame)
-    spec["expected_days"] = int(frame.available_date.nunique())
+    paths = [lab.root / s["path"] for s in lab.series(spec["dataset_id"])
+             if s["status"] == "ready"]
+    parallel = os.getenv("CONTEST_PARALLEL_PUBLISHER") == "1"
+    arrow = parallel or os.getenv("CONTEST_ARROW_REPLAY") == "1"
+    count, days, blocks = replay_blocks(paths, spec["end"], arrow=arrow)
+    if not count or not 0 <= row["sent"] <= count:
+        raise ValueError("Replay contains no observations or its confirmed cursor is invalid")
+    spec["input_records"] = count
+    spec["expected_days"] = days
     with mysql() as c, c.cursor() as cur:
         cur.execute(
             "UPDATE stream_runs SET payload=%s WHERE id=%s", (canonical(spec), rid)
         )
         c.commit()
+    if parallel:
+        from .parallel_publisher import publish_shards
+
+        if max_records is not None:
+            raise ValueError("Use API pause/resume with parallel publishing")
+        return publish_shards(lab, spec)
+    transport_size = int(os.getenv("CONTEST_OBSERVATION_BATCH_SIZE", "1"))
+    if not 1 <= transport_size <= 128:
+        raise ValueError("CONTEST_OBSERVATION_BATCH_SIZE must be 1–128")
+    partitions = observation_partitions()
     pub = producer()
     raw_batch = []
     pending = []
+    buffered = [[] for _ in range(partitions)]
+    buffered_bytes = [0] * partitions
+    route_key = rid.encode()
+
+    def send_buffered(shard):
+        events = buffered[shard]
+        if events:
+            payload = (
+                OBSERVATION_BATCH_PREFIX + b"\n".join(events)
+                if len(events) > 1
+                else events[0]
+            )
+            pending.append(pub.send(
+                TOPICS[0], value=payload, key=route_key, partition=shard,
+            ))
+            events.clear()
+            buffered_bytes[shard] = 0
+
+    def send_all_buffered():
+        for shard in range(partitions):
+            send_buffered(shard)
+
+    def send_control(value):
+        acknowledgements = [
+            pub.send(TOPICS[0], value=value, key=route_key, partition=shard)
+            for shard in range(partitions)
+        ]
+        for future in acknowledgements:
+            future.get(timeout=30)
+
     try:
         if spec.get("inference_engine") == "flink-compiled-v1" and row["sent"] == 0:
+            from .models import load
+
             card, artifact = load(lab, spec["model_id"])
             control = {
                 "kind": "run_config",
@@ -375,50 +519,69 @@ def _publish(lab, rid, max_records=None):
                     "artifact_canonical": canonical(artifact),
                 },
             }
-            pub.send(TOPICS[0], value=control, key=rid.encode()).get(timeout=30)
+            send_control(control)
         stop = (
-            min(len(frame), row["sent"] + max_records)
+            min(count, row["sent"] + max_records)
             if max_records is not None
-            else len(frame)
+            else count
         )
-        columns = list(frame.columns)
+        rate = spec.get("rate_per_second", 0)
+        # Preserve the original pause cadence at human replay speeds. At high input
+        # rates, acknowledge larger bounded batches so durable I/O amortizes better.
+        batch_size = 500
+        if not rate or rate >= 5000:
+            batch_size = int(os.getenv("CONTEST_REPLAY_COMMIT_ROWS", "2000"))
+            if not 500 <= batch_size <= 16000:
+                raise ValueError("CONTEST_REPLAY_COMMIT_ROWS must be 500–16000")
+        watermark_offset = timedelta(days=spec.get("watermark_offset_days", 0))
+        available_day = None
+        watermark_day = None
         publish_started = time.monotonic()
-        for offset, values in enumerate(
-            frame.iloc[row["sent"] : stop].itertuples(index=False, name=None),
+        for offset, event in enumerate(
+            replay_rows(paths, blocks, row["sent"], stop, arrow=arrow),
             start=row["sent"],
         ):
-            event = dict(zip(columns, values))
-            for k, v in list(event.items()):
-                if hasattr(v, "tolist"):
-                    event[k] = v.tolist()
+            if not arrow:
+                for k, v in list(event.items()):
+                    if hasattr(v, "tolist"):
+                        event[k] = v.tolist()
             event["stream_run_id"] = rid
-            event["watermark_date"] = (
-                date.fromisoformat(event["available_date"])
-                + timedelta(days=spec.get("watermark_offset_days", 0))
-            ).isoformat()
+            if event["available_date"] != available_day:
+                available_day = event["available_date"]
+                watermark_day = (date.fromisoformat(available_day) + watermark_offset).isoformat()
+            event["watermark_date"] = watermark_day
+            encoded = wire(event)
             raw_batch.append(
                 {
                     "id": event["event_id"],
                     "run_id": rid,
-                    "day": event["available_date"],
-                    "payload": wire(event),
+                    "day": available_day,
+                    "payload": encoded,
                 }
             )
-            pending.append(pub.send(TOPICS[0], value=event, key=rid.encode()))
-            rate = spec.get("rate_per_second", 0)
+            payload = encoded.encode()
+            shard = zlib.crc32(event["series_id"].encode()) % partitions if partitions > 1 else 0
+            if buffered_bytes[shard] + len(payload) >= 256 * 1024:
+                send_buffered(shard)
+            buffered[shard].append(payload)
+            buffered_bytes[shard] += len(payload) + 1
+            if len(buffered[shard]) == transport_size:
+                send_buffered(shard)
             if rate and (offset + 1 - row["sent"]) % 32 == 0:
                 delay = (offset + 1 - row["sent"]) / rate - (
                     time.monotonic() - publish_started
                 )
                 if delay > 0:
+                    send_all_buffered()
                     time.sleep(delay)
-            if (offset + 1) % 500 == 0:
+            if len(raw_batch) == batch_size:
+                send_all_buffered()
                 for future in pending:
                     future.get(timeout=30)
                 pending.clear()
                 ch(
                     "INSERT INTO observations FORMAT JSONEachRow",
-                    "\n".join(wire(v) for v in raw_batch),
+                    b"\n".join(json.dumps(v) for v in raw_batch),
                 )
                 raw_batch.clear()
                 with mysql() as c, c.cursor() as cur:
@@ -433,14 +596,15 @@ def _publish(lab, rid, max_records=None):
                     c.commit()
                     if requested:
                         return {"id": rid, "status": "paused", "sent": offset + 1}
+        send_all_buffered()
         for future in pending:
             future.get(timeout=30)
         if raw_batch:
             ch(
                 "INSERT INTO observations FORMAT JSONEachRow",
-                "\n".join(wire(v) for v in raw_batch),
+                b"\n".join(json.dumps(v) for v in raw_batch),
             )
-        if stop < len(frame):
+        if stop < count:
             with mysql() as c, c.cursor() as cur:
                 cur.execute(
                     "UPDATE stream_runs SET sent=%s,status=%s WHERE id=%s",
@@ -460,13 +624,14 @@ def _publish(lab, rid, max_records=None):
                 + timedelta(days=spec.get("watermark_offset_days", 0) + 3)
             ).isoformat(),
         }
-        pub.send(TOPICS[0], value=control, key=rid.encode()).get(timeout=30)
+        send_control(control)
         pub.flush()
         with mysql() as c, c.cursor() as cur:
-            spec["input_records"] = len(frame)
             cur.execute(
-                "UPDATE stream_runs SET sent=%s,status=%s,payload=%s WHERE id=%s",
-                (len(frame), "published", canonical(spec), rid),
+                "UPDATE stream_runs SET sent=%s,"
+                "status=CASE WHEN status IN ('features_completed','failed_integrity') "
+                "THEN status ELSE 'published' END,payload=%s WHERE id=%s",
+                (count, canonical(spec), rid),
             )
             c.commit()
     except BaseException as exc:
@@ -504,24 +669,58 @@ def ch_facts(payload):
     return value["batch"] if "batch" in value else [value]
 
 
+def feature_window_facts(cur, envelopes):
+    decoded = [json.loads(row["payload"]) for row in envelopes]
+    references = list(dict.fromkeys(
+        tuple(value["feature_window"]) for value in decoded if "feature_window" in value
+    ))
+    windows = {}
+    if references:
+        cur.execute(
+            "SELECT run_id,day,payload FROM day_features WHERE (run_id,day) IN ("
+            + ",".join(["(%s,%s)"] * len(references)) + ")",
+            tuple(part for reference in references for part in reference),
+        )
+        windows = {
+            (row["run_id"], row["day"]): window_features(json.loads(row["payload"]))
+            for row in cur.fetchall()
+        }
+        if windows.keys() != set(references):
+            raise RuntimeError("analytical delivery references a missing committed feature window")
+    for value in decoded:
+        if "feature_window" in value:
+            rid, day = value["feature_window"]
+            for feature in windows[(rid, day)]:
+                yield {
+                    "id": feature["event_id"], "run_id": rid, "day": day,
+                    "payload": wire(feature),
+                }
+        elif "batch" in value:
+            yield from value["batch"]
+        else:
+            yield value
+
+
 def flush_ch():
     # Batch small daily facts; avoid thousands of tiny MergeTree parts. Session lock
     # permits either worker to recover a pending batch without double ownership.
     with mysql() as c, c.cursor() as cur:
         cur.execute("SELECT GET_LOCK('quantos_ch_flush',0) acquired")
         if not cur.fetchone()["acquired"]:
-            return
+            return 0
         try:
             cur.execute("SELECT * FROM ch_outbox WHERE sent=FALSE LIMIT 100")
             rows = cur.fetchall()
             for table in ("features", "states", "alerts"):
                 group = [r for r in rows if r["table_name"] == table]
                 if group:
+                    facts = (
+                        feature_window_facts(cur, group) if table == "features"
+                        else (fact for row in group for fact in ch_facts(row["payload"]))
+                    )
                     ch(
                         f"INSERT INTO {table} FORMAT JSONEachRow",
-                        "\n".join(
-                            wire(fact) for r in group for fact in ch_facts(r["payload"])
-                        ),
+                        "\n".join(wire(fact) for fact in facts),
                     )
                     cur.execute(
                         "UPDATE ch_outbox SET sent=TRUE WHERE id IN ("
@@ -530,8 +729,21 @@ def flush_ch():
                         tuple(r["id"] for r in group),
                     )
             c.commit()
+            return len(rows)
         finally:
             cur.execute("SELECT RELEASE_LOCK('quantos_ch_flush')")
+
+
+def materialize(stop):
+    import logging
+
+    while not stop.is_set():
+        try:
+            if flush_ch() >= 100:
+                continue
+        except Exception:
+            logging.exception("Analytical delivery delayed; durable envelope retained")
+        stop.wait(0.25)
 
 
 def drain(pub, role=None):
@@ -562,8 +774,7 @@ def drain(pub, role=None):
                 )
             )
         pipeline = cache().pipeline(transaction=False)
-        for row, value, future in pending:
-            future.get(timeout=30)
+        for row, value, _ in pending:
             if row["topic"] in (TOPICS[2], TOPICS[5]):
                 # Model facts and outbox have already committed. Cache never leads SQL.
                 pipeline.eval(
@@ -590,7 +801,11 @@ def drain(pub, role=None):
                     ),
                 )
         if pending:
+            # The SQL transaction has already committed. WebSocket delivery can
+            # proceed while Kafka delivers the same durable outbox entries.
             pipeline.execute()
+            for _, _, future in pending:
+                future.get(timeout=30)
             cur.execute(
                 "UPDATE outbox SET sent=TRUE WHERE id IN ("
                 + ",".join(["%s"] * len(rows))
@@ -604,13 +819,32 @@ def drain(pub, role=None):
 def consume(role, stop_event=None):
     stop_event = stop_event or threading.Event()
     topic = TOPICS[1] if role == "features" else TOPICS[2]
+    writers = int(os.getenv("CONTEST_PARALLEL_FEATURE_WRITERS", "1")) if role == "features" else 1
+    if not 1 <= writers <= 8:
+        raise ValueError("CONTEST_PARALLEL_FEATURE_WRITERS must be 1–8")
+    compress = os.getenv("CONTEST_FEATURE_WINDOW_COMPRESSION") == "1"
+    direct_columnar = os.getenv("CONTEST_DIRECT_FEATURE_COLUMNAR") == "1"
+    if direct_columnar and role == "features" and writers == 1:
+        raise ValueError("Direct feature storage requires the parallel writer path")
+    poll_windows = (
+        int(os.getenv("CONTEST_FEATURE_POLL_WINDOWS", "64")) if writers > 1 else 64
+    )
+    if not 16 <= poll_windows <= 128:
+        raise ValueError("CONTEST_FEATURE_POLL_WINDOWS must be 16–128")
+    broker = os.getenv("CONTEST_KAFKA", "kafka:9092")
+    fetch_bytes = (
+        max(8, poll_windows // 8) * 1024 * 1024
+        if role == "features" and (writers > 1 or os.getenv("CONTEST_FEATURE_TRANSACTION_WINDOWS"))
+        else 1024 * 1024
+    )
     consumer = KafkaConsumer(
-        bootstrap_servers=os.getenv("CONTEST_KAFKA", "kafka:9092"),
+        bootstrap_servers=broker,
         group_id="quantos-" + role + "-v1",
         auto_offset_reset="none",
         enable_auto_commit=False,
         value_deserializer=json.loads,
-        max_poll_records=64,
+        max_poll_records=poll_windows,
+        max_partition_fetch_bytes=fetch_bytes,
         fetch_max_wait_ms=10,
     )
     from .offsets import OffsetGuard, guarded_poll
@@ -639,27 +873,35 @@ def consume(role, stop_event=None):
         finally:
             pub.close()
 
-    def materialize():
-        import logging
-
-        while not relay_stop.is_set():
-            try:
-                flush_ch()
-            except Exception:
-                logging.exception(
-                    "Analytical delivery delayed; durable envelope retained"
-                )
-            relay_stop.wait(0.25)
-
-    materializer = threading.Thread(
-        target=materialize, name=role + "-columnar", daemon=True
-    )
-    materializer.start()
+    materializer = None
+    if os.getenv("CONTEST_EXTERNAL_MATERIALIZER") != "1":
+        materializer = threading.Thread(
+            target=materialize, args=(relay_stop,), name=role + "-columnar", daemon=True
+        )
+        materializer.start()
     worker = threading.Thread(target=relay, name=role + "-outbox", daemon=True)
     worker.start()
     print(role + " worker ready", flush=True)
     heartbeat = 0
+    last_broker_commit = 0
+    broker_dirty = False
+    pool = None
     try:
+        if writers > 1:
+            from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+            from multiprocessing import get_context
+            from .parallel_features import initialize_writer, parallel_feature_messages
+
+            mode = os.getenv("CONTEST_FEATURE_WRITER_MODE", "process")
+            if mode == "thread":
+                pool = ThreadPoolExecutor(max_workers=writers)
+            elif mode == "process":
+                pool = ProcessPoolExecutor(max_workers=writers, mp_context=get_context("spawn"))
+            else:
+                raise ValueError("CONTEST_FEATURE_WRITER_MODE must be process or thread")
+            ready = [pool.submit(initialize_writer) for _ in range(writers)]
+            for future in ready:
+                future.result()
         while not stop_event.is_set():
             batches = guarded_poll(consumer, guard)
             if time.monotonic() - heartbeat >= 5:
@@ -674,19 +916,35 @@ def consume(role, stop_event=None):
 
             for _, messages in batches.items():
                 if role == "features":
-                    feature_messages(messages, role)
+                    if pool:
+                        parallel_feature_messages(messages, pool, writers, compress, direct_columnar)
+                    else:
+                        feature_messages(messages, role)
                 else:
                     state_messages(messages, role)
                 if messages:
                     wake.set()
-                    consumer.commit()
-            stop_event.wait(0 if any(batches.values()) else 0.01)
+                    broker_dirty = True
+                del messages
+            # Recovery seeks from the transactional SQL ledger. Kafka's group
+            # offset is an async progress mirror, committed only after all
+            # partitions returned by this poll have completed their transactions.
+            if broker_dirty and time.monotonic() - last_broker_commit >= 0.1:
+                consumer.commit_async()
+                last_broker_commit = time.monotonic()
+                broker_dirty = False
+            idle = not any(batches.values())
+            del batches
+            stop_event.wait(0.01 if idle else 0)
     finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
         consumer.close()
         relay_stop.set()
         wake.set()
         worker.join(timeout=10)
-        materializer.join(timeout=10)
+        if materializer:
+            materializer.join(timeout=10)
 
 
 def record_offset(cur, receipt):
@@ -803,13 +1061,17 @@ def stream_rows(table, rid=None, limit=500):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("role", choices=["bootstrap", "features", "alerts", "publish"])
+    p.add_argument("role", choices=["bootstrap", "features", "alerts", "publish", "materialize"])
     p.add_argument("--run-id")
     a = p.parse_args()
     if a.role == "bootstrap":
         bootstrap()
     elif a.role == "publish":
+        from .storage import Lab
+
         publish(Lab(), a.run_id)
+    elif a.role == "materialize":
+        materialize(threading.Event())
     else:
         consume(a.role)
 

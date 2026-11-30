@@ -133,10 +133,11 @@ print(json.dumps(r))
 import json,uuid
 from kafka import KafkaConsumer,TopicPartition,KafkaProducer
 from marketlab.distributed import mysql,producer,TOPICS
+from marketlab.payloads import window_features
 from marketlab.storage import Lab
 import pandas as pd
 with mysql() as c,c.cursor() as q:
- q.execute("SELECT payload FROM day_features WHERE run_id=%s ORDER BY day DESC LIMIT 1",('{rid}',));f=json.loads(q.fetchone()['payload'])['features'][0]
+ q.execute("SELECT payload FROM day_features WHERE run_id=%s ORDER BY day DESC LIMIT 1",('{rid}',));f=window_features(json.loads(q.fetchone()['payload']))[0]
 l=Lab();series=next(s for s in l.series() if s['id']==f['series_id'])
 event=pd.read_parquet(l.root/series['path'],filters=[('event_id','==',f['event_id'])]).iloc[0].to_dict()
 event={{k:(v.tolist() if hasattr(v,'tolist') else v) for k,v in event.items()}}

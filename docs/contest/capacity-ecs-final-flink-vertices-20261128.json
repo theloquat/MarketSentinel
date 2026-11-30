@@ -1,0 +1,1362 @@
+[
+  {
+    "timestamp": 1795875726.0645473,
+    "run": {
+      "status": "publishing",
+      "sent": 7112000,
+      "processed": 2871168
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 228.0,
+            "avg": 199.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 845.0,
+            "avg": 729.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 186.0,
+            "avg": 70.875
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 560.0,
+            "avg": 525.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 442.0,
+            "avg": 200.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 514.0,
+            "avg": 274.125
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 356.0,
+            "avg": 347.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 508.0,
+            "avg": 489.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 203.0,
+            "avg": 163.125
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 413.0,
+            "avg": 78.0
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 585.0,
+            "avg": 73.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 975.0,
+            "avg": 848.875
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 884.0,
+            "avg": 129.0
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 982.0,
+            "avg": 871.0
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 12.0,
+            "avg": 10.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 991.0,
+            "avg": 989.5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875738.1059377,
+    "run": {
+      "status": "publishing",
+      "sent": 7724000,
+      "processed": 3130368
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 202.0,
+            "avg": 181.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 848.0,
+            "avg": 672.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 313.0,
+            "avg": 146.875
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 518.0,
+            "avg": 482.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 482.0,
+            "avg": 207.875
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 556.0,
+            "avg": 309.75
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 337.0,
+            "avg": 327.0
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 536.0,
+            "avg": 517.625
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 187.0,
+            "avg": 155.375
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 407.0,
+            "avg": 75.25
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 592.0,
+            "avg": 74.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 976.0,
+            "avg": 850.75
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 880.0,
+            "avg": 126.625
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 984.0,
+            "avg": 873.375
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 11.0,
+            "avg": 9.75
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 991.0,
+            "avg": 990.25
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875750.147117,
+    "run": {
+      "status": "publishing",
+      "sent": 8204000,
+      "processed": 3368832
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 186.0,
+            "avg": 169.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 851.0,
+            "avg": 636.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 389.0,
+            "avg": 194.375
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 490.0,
+            "avg": 456.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 510.0,
+            "avg": 212.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 572.0,
+            "avg": 331.0
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 330.0,
+            "avg": 316.625
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 558.0,
+            "avg": 528.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 198.0,
+            "avg": 155.125
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 409.0,
+            "avg": 73.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 588.0,
+            "avg": 73.5
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 979.0,
+            "avg": 853.375
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 875.0,
+            "avg": 124.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 986.0,
+            "avg": 875.5
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 10.0,
+            "avg": 8.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 993.0,
+            "avg": 991.125
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875762.1811256,
+    "run": {
+      "status": "publishing",
+      "sent": 8376000,
+      "processed": 3565824
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 188.0,
+            "avg": 168.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 851.0,
+            "avg": 618.625
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 388.0,
+            "avg": 213.25
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 487.0,
+            "avg": 454.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 513.0,
+            "avg": 206.875
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 573.0,
+            "avg": 338.75
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 331.0,
+            "avg": 317.25
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 554.0,
+            "avg": 529.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 195.0,
+            "avg": 153.5
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 412.0,
+            "avg": 73.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 586.0,
+            "avg": 73.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 979.0,
+            "avg": 853.375
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 873.0,
+            "avg": 123.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 986.0,
+            "avg": 876.125
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 10.0,
+            "avg": 9.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 992.0,
+            "avg": 990.875
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875774.1978543,
+    "run": {
+      "status": "published",
+      "sent": 8448000,
+      "processed": 3856128
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 161.0,
+            "avg": 152.625
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 851.0,
+            "avg": 563.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 494.0,
+            "avg": 284.25
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 455.0,
+            "avg": 418.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 487.0,
+            "avg": 203.875
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 609.0,
+            "avg": 377.25
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 314.0,
+            "avg": 301.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 566.0,
+            "avg": 547.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 203.0,
+            "avg": 151.0
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 408.0,
+            "avg": 72.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 590.0,
+            "avg": 73.75
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 979.0,
+            "avg": 853.75
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 874.0,
+            "avg": 122.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 988.0,
+            "avg": 877.5
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 9.0,
+            "avg": 8.0
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 993.0,
+            "avg": 992.0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875786.2146685,
+    "run": {
+      "status": "published",
+      "sent": 8448000,
+      "processed": 4772352
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 149.0,
+            "avg": 127.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 851.0,
+            "avg": 490.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 635.0,
+            "avg": 382.25
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 399.0,
+            "avg": 359.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 443.0,
+            "avg": 190.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 673.0,
+            "avg": 450.5
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 285.0,
+            "avg": 274.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 616.0,
+            "avg": 587.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 190.0,
+            "avg": 138.625
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 401.0,
+            "avg": 71.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 598.0,
+            "avg": 74.75
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 978.0,
+            "avg": 854.125
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 872.0,
+            "avg": 121.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 988.0,
+            "avg": 878.625
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 8.0,
+            "avg": 7.25
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 994.0,
+            "avg": 992.75
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875798.2291164,
+    "run": {
+      "status": "published",
+      "sent": 8448000,
+      "processed": 5780736
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 139.0,
+            "avg": 110.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 796.0,
+            "avg": 429.5
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 687.0,
+            "avg": 460.0
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 349.0,
+            "avg": 312.0
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 462.0,
+            "avg": 175.75
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 720.0,
+            "avg": 512.25
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 261.0,
+            "avg": 247.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 590.0,
+            "avg": 571.25
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 218.0,
+            "avg": 181.375
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 375.0,
+            "avg": 65.75
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 569.0,
+            "avg": 71.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 980.0,
+            "avg": 863.125
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 823.0,
+            "avg": 113.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 989.0,
+            "avg": 886.125
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 8.0,
+            "avg": 6.75
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 994.0,
+            "avg": 993.25
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875810.241813,
+    "run": {
+      "status": "published",
+      "sent": 8448000,
+      "processed": 6786432
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 103.0,
+            "avg": 68.75
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 582.0,
+            "avg": 268.625
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 868.0,
+            "avg": 662.625
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 226.0,
+            "avg": 197.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 392.0,
+            "avg": 123.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 837.0,
+            "avg": 679.0
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 177.0,
+            "avg": 168.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 461.0,
+            "avg": 443.625
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 416.0,
+            "avg": 388.25
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 268.0,
+            "avg": 47.625
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 427.0,
+            "avg": 53.375
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 985.0,
+            "avg": 899.0
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 607.0,
+            "avg": 83.75
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 992.0,
+            "avg": 916.25
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 5.0,
+            "avg": 4.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 996.0,
+            "avg": 995.125
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875822.2556055,
+    "run": {
+      "status": "published",
+      "sent": 8448000,
+      "processed": 7794816
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 76.0,
+            "avg": 39.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 442.0,
+            "avg": 166.5
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 985.0,
+            "avg": 794.375
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 142.0,
+            "avg": 117.5
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 354.0,
+            "avg": 97.5
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 906.0,
+            "avg": 785.0
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 121.0,
+            "avg": 114.125
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 367.0,
+            "avg": 357.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 548.0,
+            "avg": 528.75
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 199.0,
+            "avg": 34.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 329.0,
+            "avg": 41.125
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 990.0,
+            "avg": 924.0
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 462.0,
+            "avg": 63.25
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 994.0,
+            "avg": 936.75
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 4.0,
+            "avg": 3.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 997.0,
+            "avg": 996.625
+          }
+        ]
+      }
+    }
+  },
+  {
+    "timestamp": 1795875834.2679138,
+    "run": {
+      "status": "features_completed",
+      "sent": 8448000,
+      "processed": 8448000
+    },
+    "vertices": {
+      "c482fd2569638c5e23edf1eac78e5821": {
+        "name": "Source: official-observations",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 40.0,
+            "avg": 11.625
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 228.0,
+            "avg": 57.375
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 1000.0,
+            "avg": 931.0
+          }
+        ]
+      },
+      "fe6eab149d8a4d33758a0c616a6dcb0e": {
+        "name": "KeyedProcess",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 55.0,
+            "avg": 39.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 195.0,
+            "avg": 44.375
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 974.0,
+            "avg": 915.75
+          }
+        ]
+      },
+      "2834ba233b20ec52319e04400d5743bf": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 57.0,
+            "avg": 52.375
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 206.0,
+            "avg": 202.75
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 751.0,
+            "avg": 744.875
+          }
+        ]
+      },
+      "f56ff77c19d07040e2b04f23c172329e": {
+        "name": "TumblingEventTimeWindows",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 104.0,
+            "avg": 17.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 174.0,
+            "avg": 21.75
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 996.0,
+            "avg": 960.375
+          }
+        ]
+      },
+      "f2d0bd0847cab2dc7597e91df5f654c4": {
+        "name": "KeyedProcess -> (Sink: Writer -> Sink: Committer, Sink: Writer -> Sink: Committer)",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 241.0,
+            "avg": 32.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 997.0,
+            "avg": 967.125
+          }
+        ]
+      },
+      "4b7c0eda858a325ed9b412c953a2c637": {
+        "name": "Sink: Writer -> Sink: Committer",
+        "parallelism": 8,
+        "metrics": [
+          {
+            "id": "busyTimeMsPerSecond",
+            "max": 2.0,
+            "avg": 1.875
+          },
+          {
+            "id": "backPressuredTimeMsPerSecond",
+            "max": 0.0,
+            "avg": 0.0
+          },
+          {
+            "id": "idleTimeMsPerSecond",
+            "max": 999.0,
+            "avg": 998.125
+          }
+        ]
+      }
+    }
+  }
+]

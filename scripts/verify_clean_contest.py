@@ -64,9 +64,7 @@ def wait_task(client, response, timeout=900):
     raise TimeoutError("Task deadline exceeded: " + tid)
 
 
-def main():
-    tag = uuid.uuid4().hex[:10]
-    folder = ROOT / "tmp/clean-acceptance" / tag
+def isolated_project(folder, tag):
     folder.mkdir(parents=True)
     workspace = folder / "workspace"
     initialize_access(workspace)
@@ -80,15 +78,18 @@ def main():
             "CONTEST_INTERNAL_TOKEN",
         ]
     }
-    values.update(CONTEST_UID=str(os.getuid()), CONTEST_GID=str(os.getgid()))
+    values.update(
+        CONTEST_UID=str(os.getuid()),
+        CONTEST_GID=str(os.getgid()),
+        CONTEST_COMPOSE_ENV_FILE=str(env_file.resolve()),
+    )
     fd = os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w") as output:
         output.write("".join(k + "=" + v + "\n" for k, v in values.items()))
     services = {
-        name: {"env_file": [str(env_file)], "volumes": [str(workspace) + ":/contest"]}
+        name: {"volumes": [str(workspace) + ":/contest"]}
         for name in ["bootstrap", "data-api", "feature-model", "alerts"]
     }
-    services["gateway"] = {"env_file": [str(env_file)]}
     # Bind only the gateway on a spare loopback port. Every other endpoint
     # remains inside the disposable Compose network.
     with socket.socket() as listener:
@@ -118,6 +119,28 @@ def main():
         str(override),
         "-f", str(ports),
     ]
+    return project, compose, base_url, workspace
+
+
+def image_ids(app="quantos-contest:local", flink="quantos-flink:local"):
+    return {
+        name: subprocess.check_output(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", name],
+            cwd=ROOT,
+            text=True,
+        ).strip()
+        for name in [
+            app,
+            flink,
+            "quantos-gateway:local",
+        ]
+    }
+
+
+def main():
+    tag = uuid.uuid4().hex[:10]
+    folder = ROOT / "tmp/clean-acceptance" / tag
+    project, compose, base_url, workspace = isolated_project(folder, tag)
     report = {
         "created_at": time.time(),
         "isolated_project": project,
@@ -125,18 +148,7 @@ def main():
         "paid_calls": 0,
         "uses_prebuilt_images": True,
         "image_build_from_source_separate_gate": True,
-        "image_ids": {
-            name: subprocess.check_output(
-                ["docker", "image", "inspect", "--format", "{{.Id}}", name],
-                cwd=ROOT,
-                text=True,
-            ).strip()
-            for name in [
-                "quantos-contest:local",
-                "quantos-flink:local",
-                "quantos-gateway:local",
-            ]
-        },
+        "image_ids": image_ids(),
     }
     checks = report["checks"]
     try:

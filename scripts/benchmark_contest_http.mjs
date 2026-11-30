@@ -46,9 +46,10 @@ function quantiles(values) {
   );
 }
 if (isMainThread) {
+  const base = new URL(process.env.BENCH_BASE_URL || "http://127.0.0.1:18080");
   const config = Object.fromEntries(
     readFileSync(
-      new URL("../deploy/contest/secrets.env", import.meta.url),
+      process.env.BENCH_ENV_FILE || new URL("../deploy/contest/secrets.env", import.meta.url),
       "utf8",
     )
       .split("\n")
@@ -58,7 +59,7 @@ if (isMainThread) {
         return [x.slice(0, i), x.slice(i + 1)];
       }),
   );
-  const discovery = await fetch("http://127.0.0.1:18080/api/lab/stream", {
+  const discovery = await fetch(new URL("/api/lab/stream", base), {
     headers: {
       Authorization:
         "Bearer " + bearer(config.CONTEST_JWT_SECRET, "benchmark-discovery"),
@@ -92,6 +93,8 @@ if (isMainThread) {
             seconds,
             stagger,
             jwt: config.CONTEST_JWT_SECRET,
+            hostname: base.hostname,
+            port: base.port || 80,
           },
         });
         w.on("message", resolve);
@@ -128,7 +131,7 @@ if (isMainThread) {
     paid_calls: 0,
   };
   writeFileSync(
-    new URL(
+    process.env.BENCH_HTTP_REPORT || new URL(
       "../docs/contest/performance-http-node-" +
         new Date()
           .toISOString()
@@ -156,8 +159,8 @@ if (isMainThread) {
         path === "/graphql" ? JSON.stringify({ query: "{ dashboard }" }) : null;
       const req = http.request(
         {
-          hostname: "127.0.0.1",
-          port: 18080,
+          hostname: workerData.hostname,
+          port: workerData.port,
           path,
           method: body ? "POST" : "GET",
           agent,

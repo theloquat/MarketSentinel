@@ -1,0 +1,48 @@
+{
+  "project": "quantos-clean-official-78cf2c27e6",
+  "images": {
+    "quantos-contest:written-metrics-cloud": "sha256:8161d223a39ca7c06ac26664362ef59880124658e16b2110926b020d79aa1144",
+    "quantos-flink:packed-feature": "sha256:e794fc4d264f918344dcb5c316362beb108b887ea9569da3d56f77765cab35b4",
+    "quantos-gateway:local": "sha256:2f76ffa2cf419dbbc2206a089b97c61a5c05b5bdfa319726f630def7256cf3e0"
+  },
+  "cloud_nodes": 1,
+  "rounds": {
+    "warmup": {
+      "pipeline": "performance-written-cloud-pipeline-warmup-20261130.json",
+      "end_to_end": {
+        "p50_ms": 16.292049,
+        "p95_ms": 19.791444,
+        "p99_ms": 21.420131999999988,
+        "samples": 861,
+        "max_ms": 50.018524,
+        "at_or_above_100_ms": 0
+      }
+    },
+    "first": {
+      "pipeline": "performance-written-cloud-pipeline-first-20261130.json",
+      "end_to_end": {
+        "p50_ms": 15.976975,
+        "p95_ms": 20.019206,
+        "p99_ms": 26.48007839999999,
+        "samples": 861,
+        "max_ms": 42.497621,
+        "at_or_above_100_ms": 0
+      },
+      "http": "performance-written-cloud-http-first-20261130.json",
+      "redis": "performance-written-cloud-redis-first-20261130.json"
+    },
+    "repeat": {
+      "pipeline": "performance-written-cloud-pipeline-repeat-20261130.json",
+      "end_to_end": {
+        "p50_ms": 15.869918,
+        "p95_ms": 20.668594,
+        "p99_ms": 25.149789199999994,
+        "samples": 861,
+        "max_ms": 28.872317,
+        "at_or_above_100_ms": 0
+      },
+      "http": "performance-written-cloud-http-repeat-20261130.json",
+      "redis": "performance-written-cloud-redis-repeat-20261130.json"
+    }
+  }
+}

@@ -1,5 +1,6 @@
-"""120 concurrent authenticated WS connections and genuine Redis hot-state reads."""
+"""Measure authenticated WS delivery and Redis reads on real replay results."""
 
+import argparse
 import asyncio
 import json
 import sys
@@ -21,6 +22,49 @@ def quantiles(values):
         if values
         else {}
     )
+
+
+def hot_features(run_id):
+    import orjson
+    from marketlab.distributed import cache, mysql
+
+    with mysql() as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT payload FROM stream_results WHERE run_id=%s ORDER BY day DESC LIMIT 1",
+            (run_id,),
+        )
+        row = cursor.fetchone()
+    if not row:
+        raise RuntimeError("Run has no committed model results")
+    expected = orjson.loads(row["payload"])
+    features = expected["features"]
+    if not features:
+        raise RuntimeError("Committed result has no model input features")
+
+    delays = []
+    key = "quantos:state:" + run_id
+    with cache() as client:
+        if not client.exists(key):
+            raise RuntimeError("Replay has not populated the Redis hot feature payload")
+        for _ in range(1000):
+            started = time.perf_counter_ns()
+            payload = client.get(key)
+            snapshot = orjson.loads(payload)
+            actual = snapshot["features"]
+            delays.append((time.perf_counter_ns() - started) / 1e6)
+            if snapshot["day"] != expected["day"] or actual != features:
+                raise RuntimeError("Redis features differ from the committed model inputs")
+    return {
+        "run_id": run_id,
+        "scope": "Redis GET, JSON decode and actual model input feature extraction; all reads matched MySQL",
+        "feature_count": len(features),
+        "reads": len(delays),
+        "payload_bytes": len(payload),
+        **quantiles(delays),
+        "max_ms": max(delays),
+        "at_or_above_10_ms": sum(delay >= 10 for delay in delays),
+        "paid_calls": 0,
+    }
 
 
 async def main():
@@ -132,4 +176,11 @@ async def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hot-features-run", help="Measure a completed run from inside the app network")
+    args = parser.parse_args()
+    if args.hot_features_run:
+        result = hot_features(args.hot_features_run)
+        print(json.dumps(result, indent=2))
+        sys.exit(2 if result["at_or_above_10_ms"] else 0)
     asyncio.run(main())

@@ -1,0 +1,8 @@
+{
+  "users": 120,
+  "seconds": 90,
+  "successful_requests": 10800,
+  "errors": [],
+  "p99_ms": 16.066949648593436,
+  "max_ms": 63.4183549991576
+}

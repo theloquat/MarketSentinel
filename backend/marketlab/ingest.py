@@ -197,7 +197,9 @@ def ingest_prices(lab, z, filename, meta):
     if not rows:
         raise ValueError(f"no valid observations: {filename}")
     df = pd.DataFrame(rows).sort_values("observation_date")
-    df.to_parquet(target.with_suffix(".part"), index=False)
+    # Replay filters on dates. Granular row-group statistics let Arrow skip
+    # unrelated ranges while keeping the existing observation order.
+    df.to_parquet(target.with_suffix(".part"), index=False, row_group_size=1024)
     target.with_suffix(".part").replace(target)
     report = {
         "bad_rows": errors,

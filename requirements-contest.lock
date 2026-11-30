@@ -7,7 +7,9 @@ certifi==2026.10.19
 cffi==2.1.1
 click==8.5.0
 cloudpickle==3.1.2
+confluent-kafka==2.16.1
 coverage==7.16.2
+crc32c==2.9.post0
 cross-web==0.7.0
 cryptography==50.0.2
 et_xmlfile==2.0.0
@@ -22,6 +24,7 @@ idna==3.20
 iniconfig==2.3.1
 joblib==1.6.0
 kafka-python==2.2.15
+lz4==4.4.5
 minio==7.2.18
 narwhals==2.27.1
 numpy==2.5.4

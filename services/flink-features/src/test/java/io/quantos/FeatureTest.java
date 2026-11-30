@@ -3,10 +3,42 @@ package io.quantos;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class FeatureTest {
+  @Test
+  void packedFeaturesUseUtf8ByteLengthsAndLittleEndianDate() throws Exception {
+    var rows = (ArrayNode) MarketFeatures.parse("[{\"event_id\":\"甲\",\"value\":1.5}]");
+    byte[] packed = MarketFeatures.encodeFeatureRows("run", "1970-09-02", rows);
+    assertEquals(3, packed[0]);
+    assertEquals(3, packed[4]);
+    assertEquals(244, Byte.toUnsignedInt(packed[8]));
+    assertEquals(0, packed[9]);
+    assertEquals(rows.get(0), MarketFeatures.JSON.readTree(Arrays.copyOfRange(packed, 11, packed.length)));
+  }
+
+  @Test
+  void frozenProjectionKeepsAllArchivedFeaturesAndOnlySelectedModelInputs() {
+    var window = (ObjectNode) MarketFeatures.parse(
+        """
+        {"stream_run_id":"r","day":"2020-01-01","features":[
+          {"series_id":"core","_model_input":true},
+          {"series_id":"research","_model_input":false}
+        ]}
+        """);
+    var features = (ArrayNode) window.path("features");
+    var projected = MarketFeatures.projectModelInput(window, features);
+    assertEquals("r", MarketFeatures.featureRunKey(projected.toString()));
+    assertEquals(2, window.path("features").size());
+    assertEquals(1, projected.path("features").size());
+    assertEquals("core", projected.path("features").get(0).path("series_id").asText());
+    assertFalse(features.get(0).has("_model_input"));
+    assertFalse(features.get(1).has("_model_input"));
+  }
+
   @Test
   void duplicatesAndRevisionsAreHandledBeforeWindowBuffering() {
     var a = MarketFeatures.parse("{\"available_date\":\"2020-01-02\",\"event_id\":\"a\"}");
@@ -36,6 +68,17 @@ class FeatureTest {
                 "{\"kind\":\"watermark_control\",\"series_id\":\"_control\",\"event_id\":\"clock\",\"stream_run_id\":\"fixture\",\"available_date\":\"2020-01-01\",\"watermark_date\":\"2030-01-01\"}")
             > MarketFeatures.timestamp(
                 "{\"kind\":\"watermark_control\",\"series_id\":\"_control\",\"event_id\":\"clock\",\"stream_run_id\":\"fixture\",\"available_date\":\"2020-01-01\"}"));
+  }
+
+  @Test
+  void cachedDatesKeepUtcMidnightAndRejectInvalidObservations() {
+    String row = """
+        {"stream_run_id":"r","series_id":"s","event_id":"e","available_date":"2020-02-29",
+         "observation_date":"2020-02-28","value":3.0,"quote_kind":"close"}
+        """;
+    assertEquals(1_582_934_400_000L, MarketFeatures.timestamp(row));
+    assertEquals(1_582_934_400_000L, MarketFeatures.timestamp(row));
+    assertEquals(Long.MIN_VALUE, MarketFeatures.timestamp(row.replace("02-28", "02-30")));
   }
 
   @Test
@@ -83,6 +126,10 @@ class FeatureTest {
     restored.set(20, rows.get(20)); // today's full observation carries source/evidence
     assertEquals(expected, MarketFeatures.calculate(restored));
     assertFalse(state.get(0).has("source_file"));
+    var restoredTail = MarketFeatures.AssetTail.read(state.toString());
+    var decodedTail = MarketFeatures.AssetTail.read(restoredTail.encode());
+    assertEquals(restoredTail.day(), decodedTail.day());
+    assertArrayEquals(restoredTail.values(), decodedTail.values());
     var current = rows.get(20);
     assertEquals(
         "duplicate", MarketFeatures.disposition(MarketFeatures.guardRecord(current), current));
