@@ -1,4 +1,4 @@
-# MarketStateLab 第二阶段技术学习报告
+# MarketSentinel 第二阶段技术学习报告
 
 **2026 年 11 月 30 日**
 

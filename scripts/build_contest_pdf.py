@@ -219,9 +219,9 @@ def entities():
     return d
 
 
-para("Market State Lab", "h1")
+para("MarketSentinel", "h1")
 para("金融市场状态监控与智能投研平台", "h1")
-para("产品与技术说明 / 验收候选 / 2026-11-21", "h2")
+para("产品与技术说明 / 参赛交付材料", "h2")
 para(
     "三项赛事任务由同一条真实数据链路承接。功能、运行正确性与性能分别给出证据；未达成或未验证的指标如实列明，不宣称全部达标或保证获奖。"
 )
@@ -345,7 +345,7 @@ para(
     "真实联调合计2次、1600tokens；失败也占预算，未自动重试。录制可以展示已保存规划与工具结果，无需再次花费API额度。此处交付系统与材料，实际录制、上传和提交等待用户验收。"
 )
 
-out = ROOT / "output/pdf/MarketStateLab-产品及技术方案.pdf"
+out = ROOT / "output/pdf/MarketSentinel-产品及技术方案.pdf"
 out.parent.mkdir(parents=True, exist_ok=True)
 page_count = 0
 
@@ -357,7 +357,7 @@ def page(c, doc):
     c.line(48, 44, 547, 44)
     c.setFillColor(MUTED)
     c.setFont("CJK", 8)
-    c.drawString(48, 30, "Market State Lab / 性能边界见实测报告")
+    c.drawString(48, 30, "MarketSentinel / 性能边界见实测报告")
     c.drawRightString(547, 30, str(doc.page))
 
 
@@ -368,8 +368,8 @@ SimpleDocTemplate(
     rightMargin=54,
     topMargin=52,
     bottomMargin=64,
-    title="市场状态监控平台 产品与技术说明",
-    author="Market State Lab",
+    title="MarketSentinel 产品与技术说明",
+    author="MarketSentinel",
 ).build(story, onFirstPage=page, onLaterPages=page)
 if page_count > 40:
     raise RuntimeError("PDF exceeds 40-page submission limit")

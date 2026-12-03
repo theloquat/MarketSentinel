@@ -26,7 +26,7 @@ export default function ContestSession({ children }: { children: ReactNode }) {
     }
   };
   useEffect(() => {
-    document.title = "市场状态实验室";
+    document.title = "MarketSentinel";
     check();
     const expire = () => setUser(null);
     window.addEventListener("quantos-session-expired", expire);
@@ -35,7 +35,7 @@ export default function ContestSession({ children }: { children: ReactNode }) {
   if (checking)
     return (
       <div className="lab-login">
-        <h1>市场状态实验室</h1>
+        <h1>MarketSentinel</h1>
         <p>正在核验工作区会话…</p>
       </div>
     );
@@ -67,8 +67,7 @@ export default function ContestSession({ children }: { children: ReactNode }) {
             }
           }}
         >
-          <p className="lab-eyebrow">MARKET STATE LAB</p>
-          <h1>登录市场状态实验室</h1>
+          <h1>登录 MarketSentinel</h1>
           <p>连接真实数据、模型、预警与研究证据。</p>
           <label>
             用户名

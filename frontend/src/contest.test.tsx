@@ -147,7 +147,7 @@ describe("critical contest workflows", () => {
         <ContestLab />
       </ContestSession>,
     );
-    await screen.findByRole("heading", { name: "登录市场状态实验室" });
+    await screen.findByRole("heading", { name: "登录 MarketSentinel" });
     await user.type(screen.getByLabelText("密码"), "synthetic-test-password");
     await user.click(screen.getByRole("button", { name: "登录工作区" }));
     await screen.findByText("测试资产").catch(() => {});
@@ -182,7 +182,7 @@ describe("critical contest workflows", () => {
     await user.click(screen.getByRole("button", { name: "运行监控" }));
     await screen.findByText(/"mysql": true/);
     await user.click(screen.getByRole("button", { name: "退出" }));
-    await screen.findByRole("heading", { name: "登录市场状态实验室" });
+    await screen.findByRole("heading", { name: "登录 MarketSentinel" });
   });
   it("expires the session without persisting a bearer token in browser storage", async () => {
     loggedIn = true;
@@ -193,7 +193,7 @@ describe("critical contest workflows", () => {
     );
     await screen.findByText("private screen");
     fireEvent(window, new Event("quantos-session-expired"));
-    await screen.findByRole("heading", { name: "登录市场状态实验室" });
+    await screen.findByRole("heading", { name: "登录 MarketSentinel" });
     expect(localStorage.length).toBe(0);
   });
   it("submits a frozen training specification and displays metadata without paid model calls", async () => {

@@ -228,7 +228,7 @@ export default function ContestLab() {
     }
   }, []);
   useEffect(() => {
-    document.title = "市场状态实验室";
+    document.title = "MarketSentinel";
     refresh();
     const timer = setInterval(refresh, 3000);
     return () => clearInterval(timer);
@@ -352,11 +352,9 @@ export default function ContestLab() {
       <aside className="lab-sidebar">
         <a href="/lab" className="lab-brand">
           <Layers3 />
-          <div>
-            市场状态实验室<span>MARKET STATE LAB</span>
-          </div>
+          <div>MarketSentinel</div>
         </a>
-        <p className="lab-subtitle">市场状态实验室</p>
+        <p className="lab-subtitle">多资产市场状态监控与预警</p>
         <nav>
           {[
             ["overview", "市场全景", Activity],
@@ -387,7 +385,7 @@ export default function ContestLab() {
       <main className="lab-main">
         <header className="lab-topbar">
           <span>
-            市场状态实验室 /{" "}
+            MarketSentinel /{" "}
             {
               (
                 {

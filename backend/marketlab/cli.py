@@ -11,7 +11,7 @@ from .storage import Lab
 
 
 def main():
-    p = argparse.ArgumentParser(description="Market State Lab")
+    p = argparse.ArgumentParser(description="MarketSentinel")
     p.add_argument("--workspace", type=Path)
     sub = p.add_subparsers(dest="command", required=True)
     i = sub.add_parser("import")

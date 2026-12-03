@@ -1,6 +1,6 @@
-# Market State Lab 开发索引
+# MarketSentinel 开发索引
 
-市场状态实验室的入口是 `scripts/contest.sh`。先读 README，再按任务定位：
+MarketSentinel 的入口是 `scripts/contest.sh`。先读 README，再按任务定位：
 - 数据与研究接口在 `backend/marketlab/`，用 `pytest.ini` 运行 `backend/tests/`。
 - Flink 窗口、模型推断和 Kafka 连线在 `services/flink-features/`。认证和路由在 `services/gateway/`。
 - UI 入口在 `frontend/src/main.tsx`，访问 `/lab`。OpenAPI 由服务提供。

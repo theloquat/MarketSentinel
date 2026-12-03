@@ -56,7 +56,7 @@ def create_service(role):
         stop.set()
         worker.join(timeout=10)
 
-    app = FastAPI(title="Market State Lab " + role, version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title=f"MarketSentinel {role}", version="1.0.0", lifespan=lifespan)
 
     @app.middleware("http")
     async def auth(request, call_next):

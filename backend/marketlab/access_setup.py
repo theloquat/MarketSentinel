@@ -27,7 +27,7 @@ def initialize_access(root):
     if users.exists():
         return
     records = {}
-    lines = ["Market State Lab 本地登录信息；请勿提交或录入演示视频。\n"]
+    lines = ["MarketSentinel 本地登录信息；请勿提交或录入演示视频。\n"]
     for username, role in [
         ("admin", "admin"),
         ("researcher", "researcher"),

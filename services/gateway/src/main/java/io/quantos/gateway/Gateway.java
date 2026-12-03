@@ -156,7 +156,7 @@ public final class Gateway {
         try {
           claims = authenticate(e);
         } catch (SecurityException bad) {
-          json(e, 401, "{\"detail\":\"请登录市场状态实验室\"}");
+          json(e, 401, "{\"detail\":\"请登录 MarketSentinel\"}");
           return;
         }
         if (!Access.canWrite(claims.role(), path, method)) {

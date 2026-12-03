@@ -1,4 +1,4 @@
-# 市场状态实验室 · Market State Lab
+# MarketSentinel
 
 分布式金融市场状态监控与智能投研平台。系统把多资产行情、宏观和文本资料归一，使用 Kafka 与 Flink 计算日频特征、识别状态并产生预警。浏览器可查看模型、数据质量、研究批注和原始证据。
 
@@ -8,7 +8,7 @@
 
 1. 把主办方提供的原始 ZIP 放在 `data/` 下。
 2. 在仓库根目录运行 `./scripts/contest.sh start`。它生成本机凭证、按需构建镜像并启动整套 Compose。
-3. 运行 `./scripts/contest.sh credentials` 查看本机登录信息，打开 [实验室](http://127.0.0.1:18080/lab)。
+3. 运行 `./scripts/contest.sh credentials` 查看本机登录信息，打开 [MarketSentinel](http://127.0.0.1:18080/lab)。
 4. 首次进入全景页时导入数据。完成后进入「模型与特征」训练冻结 HMM，再在「历史回放」运行 Kafka/Flink 回放。预警附带可追溯的原始行和模型版本。
 
 停止用 `./scripts/contest.sh stop`，它保存 Flink Savepoint。状态和日志使用 `status`、`logs` 子命令。API 定义在 [OpenAPI](http://127.0.0.1:18080/openapi.json)，交互文档在 [Swagger](http://127.0.0.1:18080/docs)。
@@ -24,8 +24,8 @@
 - [使用入门](docs/使用入门.md) · [使用与验收](docs/release/使用与验收.md) · [答辩速读](docs/release/答辩速读.md)
 - [架构与接口](docs/release/架构与接口.md) · [数据与模型卡](docs/release/数据与模型卡.md)
 - [性能与测试](docs/release/性能与测试报告.md) · [原始验证报告](docs/contest/) · [架构决策](docs/adr/)
-- [第二阶段技术学习报告](docs/release/MarketStateLab-第二阶段技术学习报告.md)
-- [产品及技术方案 PDF](output/pdf/MarketStateLab-产品及技术方案.pdf) · [视频脚本](docs/release/视频脚本与验收清单.md)
+- [第二阶段技术学习报告](docs/release/MarketSentinel-第二阶段技术学习报告.md)
+- [产品及技术方案 PDF](output/pdf/MarketSentinel-产品及技术方案.pdf) · [视频脚本](docs/release/视频脚本与验收清单.md)
 
 ## 开发验证
 

@@ -65,7 +65,7 @@ def create_app(lab=None):
         executor.shutdown(wait=True, cancel_futures=True)
 
     app = FastAPI(
-        title="Market State Lab",
+        title="MarketSentinel",
         version="1.0.0-rc1",
         lifespan=lifespan,
         docs_url=None,
@@ -490,7 +490,7 @@ def create_app(lab=None):
     def docs():
         return get_swagger_ui_html(
             openapi_url="/openapi.json",
-            title="Market State Lab API",
+            title="MarketSentinel API",
             swagger_js_url="/vendor/swagger-ui-bundle.js",
             swagger_css_url="/vendor/swagger-ui.css",
         )

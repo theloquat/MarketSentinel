@@ -224,7 +224,7 @@ def test_serves_independent_frontend_without_rewriting_html(lab, tmp_path, monke
     dist = tmp_path / "frontend" / "dist"
     dist.mkdir(parents=True)
     index = dist / "index.html"
-    html = "<title>市场状态实验室</title>"
+    html = "<title>MarketSentinel</title>"
     index.write_text(html)
     monkeypatch.setattr(api, "ROOT", tmp_path)
     with TestClient(api.create_app(lab)) as client:
