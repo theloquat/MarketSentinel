@@ -2,7 +2,10 @@
 .env
 .quantos-contest/
 data/*
-!data/README.md
+/AGENTS.md
+/docs/
+/output/pdf/
+/scripts/build_contest_pdf.py
 deploy/contest/secrets.env
 tmp/
 output/release/
