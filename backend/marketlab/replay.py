@@ -5,12 +5,13 @@ from datetime import date
 
 from .contracts import ReplayRequest, canonical, identity, utcnow
 from .features import panel
-from .models import infer, load
+from .models import infer, load, load_for_replay, validate_features
 
 
 def create_run(lab, request: ReplayRequest):
-    card, _ = load(lab, request.model_id)
-    frame, _, _ = panel(lab, card["dataset_id"])
+    card, artifact = load_for_replay(lab, request.model_id)
+    frame, columns, _ = panel(lab, card["dataset_id"])
+    validate_features(artifact, columns)
     frame = frame[
         (frame.day >= request.start.isoformat())
         & (frame.day <= request.end.isoformat())
@@ -38,6 +39,7 @@ def advance(lab, run_id, steps=1):
     spec = json.loads(run[0]["spec"])
     card, artifact = load(lab, spec["model_id"])
     frame, columns, _ = panel(lab, spec["dataset_id"])
+    validate_features(artifact, columns)
     evidence = frame.attrs["evidence"]
     scored = None
     if artifact.get("method") == "hmm":

@@ -26,12 +26,28 @@ def create(lab, owner, spec):
         raise ValueError("不支持的研究工具")
     if len(spec.get("model_ids", [])) > 4:
         raise ValueError("每次最多比较4个冻结模型")
+    spec = {**spec, "dataset_id": research_dataset(lab, spec)}
     rid = identity([owner, spec, utcnow()])[:24]
     lab.execute(
         "INSERT INTO research VALUES(?,?,?,?,?,?,?)",
         (rid, owner, "proposed", canonical(spec), "{}", utcnow(), utcnow()),
     )
     return rid
+
+
+def research_dataset(lab, spec):
+    if spec["tool"] in ("model_compare", "warning_sweep") and spec.get("model_ids"):
+        from .models import load
+
+        ids = {load(lab, model_id)[0]["dataset_id"] for model_id in spec["model_ids"]}
+        if len(ids) != 1:
+            raise ValueError("研究模型必须使用同一数据版本")
+        ds = lab.dataset(ids.pop())
+    else:
+        ds = lab.dataset()
+    if ds["status"] != "ready":
+        raise ValueError("研究数据版本尚未就绪")
+    return ds["id"]
 
 
 def execute(lab, rid, actor):
@@ -42,26 +58,33 @@ def execute(lab, rid, actor):
             raise ValueError("研究不存在")
         if row["status"] != "approved":
             raise ValueError("研究须先人工批准，不能重复执行")
+        spec = json.loads(row["spec"])
+        ds = spec.get("dataset_id")
+        if not ds or lab.dataset(ds)["status"] != "ready":
+            raise ValueError("研究未绑定可用的数据版本，请重新提交审批")
+        tool = spec["tool"]
+        ids = spec.get("model_ids", [])
+        if tool in ("model_compare", "warning_sweep") and ids and research_dataset(lab, spec) != ds:
+            raise ValueError("研究模型与审批的数据版本不一致")
         c.execute(
             "UPDATE research SET status='running',updated_at=? WHERE id=?",
             (utcnow(), rid),
         )
-    spec = json.loads(row["spec"])
     try:
-        tool = spec["tool"]
-        ids = spec.get("model_ids", [])
         if tool == "model_compare":
             result = evaluate(lab, ids)
         elif tool == "quality_audit":
-            series = lab.series()
+            series = lab.series(ds)
             result = {
-                "dataset": lab.dataset(),
+                "dataset": lab.dataset(ds),
                 "coverage": series,
                 "missing": [s["name"] for s in series if s["status"] != "ready"],
                 "negative_preserved": sum(
                     s.get("quality", {}).get("negative_count", 0) for s in series
                 ),
-                "unknown_timing_sources": lab.rows("SELECT path,detail FROM sources"),
+                "unknown_timing_sources": lab.rows(
+                    "SELECT path,detail FROM sources WHERE dataset_id=?", (ds,)
+                ),
                 "repair_suggestions": [
                     "缺失高收益债需另接合法来源，不插值伪造信用利差",
                     "核对未知字段与发布时间，匿名指标保留原ID",
@@ -69,11 +92,11 @@ def execute(lab, rid, actor):
                 ],
             }
         elif tool == "event_evidence":
-            result = event_case(lab, spec.get("day", "2020-03-16"))
+            result = event_case(lab, spec.get("day", "2020-03-16"), ds)
         elif tool == "macro_lag_sensitivity":
-            result = macro_lag_sensitivity(lab)
+            result = macro_lag_sensitivity(lab, ds)
         elif tool == "feature_ablation":
-            result = text_ablation(lab)
+            result = text_ablation(lab, ds)
         else:
             if not ids:
                 raise ValueError("请选择模型")
@@ -81,6 +104,7 @@ def execute(lab, rid, actor):
         result = {
             "research_id": rid,
             "tool": tool,
+            "dataset_id": ds,
             "executed_by": actor,
             "created_at": utcnow(),
             "result": result,
@@ -99,16 +123,17 @@ def execute(lab, rid, actor):
         raise
 
 
-def event_case(lab, day):
+def event_case(lab, day, dataset_id=None):
+    ds = dataset_id or lab.dataset()["id"]
     day = date.fromisoformat(day).isoformat()
     start = (date.fromisoformat(day) - timedelta(days=7)).isoformat()
     end = (date.fromisoformat(day) + timedelta(days=7)).isoformat()
     documents = lab.rows(
-        "SELECT id,kind,day,title,source,source_row,trust FROM documents WHERE day BETWEEN ? AND ? ORDER BY day LIMIT 40",
-        (start, end),
+        "SELECT id,kind,day,title,source,source_row,trust FROM documents WHERE dataset_id=? AND day BETWEEN ? AND ? ORDER BY day LIMIT 40",
+        (ds, start, end),
     )
     prices = []
-    for s in lab.series():
+    for s in lab.series(ds):
         if s["status"] != "ready":
             continue
         f = pd.read_parquet(lab.root / s["path"])
@@ -181,8 +206,18 @@ def warning_sweep(lab, model_id):
     }
 
 
-def text_ablation(lab):
-    ds = lab.dataset()["id"]
+def ablation_partitions(data):
+    train = (data.day <= "2024-12-31") & (data.target_known_at <= "2024-12-31")
+    validation = (
+        (data.day > "2024-12-31")
+        & (data.day <= "2025-06-30")
+        & (data.target_known_at <= "2025-06-30")
+    )
+    return train, validation, data.day > "2025-06-30"
+
+
+def text_ablation(lab, dataset_id=None):
+    ds = dataset_id or lab.dataset()["id"]
     frame, cols, _ = panel(lab, ds)
     frame.attrs = {}
     # Local deterministic extraction, no LLM/news-by-news API spending.
@@ -225,9 +260,7 @@ def text_ablation(lab):
         (data.day >= "2023-09-05")
         & data[["news_count", "risk_share", "target"]].notna().all(axis=1)
     ].copy()
-    train = (data.day <= "2024-12-31") & (data.target_known_at <= "2024-12-31")
-    val = (data.day > "2024-12-31") & (data.day <= "2025-06-30")
-    test = data.day > "2025-06-30"
+    train, val, test = ablation_partitions(data)
     if (
         min(int(train.sum()), int(val.sum()), int(test.sum())) < 20
         or data.loc[train, "target"].nunique() < 2
@@ -285,19 +318,21 @@ def text_ablation(lab):
             "新闻日期+2日仅为假设，尚未核实原始字段含义",
             "新闻来源以中国资讯为主，不代表全球情绪",
             "条件性增益不证明可部署效果，不能倒灌主状态模型",
-            "使用原始目标结束日期清除跨训练边界的标签",
+            "使用目标可知日期清除跨训练与验证边界的标签",
         ],
     }
 
 
-def macro_lag_sensitivity(lab):
+def macro_lag_sensitivity(lab, dataset_id=None):
     """Retrospective anonymous-series sensitivity, explicitly outside deployment."""
+    ds = dataset_id or lab.dataset()["id"]
     rows = lab.rows(
-        "SELECT day,title,raw_json FROM documents WHERE kind='anonymous_macro' AND title IN ('X01','X02','X03') AND day IS NOT NULL ORDER BY day"
+        "SELECT day,title,raw_json FROM documents WHERE dataset_id=? AND kind='anonymous_macro' AND title IN ('X01','X02','X03') AND day IS NOT NULL ORDER BY day",
+        (ds,),
     )
     if not rows:
         raise ValueError("缺少匿名指标记录")
-    spx = next(s for s in lab.series() if s["name"] == "标普500")
+    spx = next(s for s in lab.series(ds) if s["name"] == "标普500")
     prices = pd.read_parquet(lab.root / spx["path"]).sort_values("available_date")
     target = pd.DataFrame(
         {

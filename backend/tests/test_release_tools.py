@@ -1,4 +1,5 @@
 import json
+from contextlib import contextmanager
 import pytest
 from fastapi.testclient import TestClient
 from marketlab.api import create_app
@@ -34,14 +35,17 @@ def test_llm_budget_and_output_do_not_execute_tools(lab, monkeypatch):  # noqa: 
         def __exit__(self, *args):
             pass
 
-        def post(self, url, **kwargs):
+        @contextmanager
+        def stream(self, method, url, **kwargs):
+            assert method == "POST"
             sent.append(url)
 
             class Response:
                 status_code = 200
+                headers = {}
 
-                def json(self):
-                    return {
+                def iter_raw(self, **kwargs):
+                    yield json.dumps({
                         "usage": {"total_tokens": 40},
                         "choices": [
                             {
@@ -57,10 +61,11 @@ def test_llm_budget_and_output_do_not_execute_tools(lab, monkeypatch):  # noqa: 
                                 }
                             }
                         ],
-                    }
+                    }).encode()
 
-            return Response()
+            yield Response()
 
+    monkeypatch.setattr("marketlab.agent.model_destination", lambda url: (url, "test.invalid", "test.invalid"))
     monkeypatch.setattr("marketlab.agent.httpx.Client", Client)
     result = plan(lab, "核对官方数据质量", "fixture")
     assert len(sent) == 1
@@ -93,6 +98,7 @@ def test_failed_llm_attempt_remains_budgeted(lab, monkeypatch):  # noqa: F811
         def __init__(self, **kwargs):
             raise RuntimeError("do-not-leak")
 
+    monkeypatch.setattr("marketlab.agent.model_destination", lambda url: (url, "test.invalid", "test.invalid"))
     monkeypatch.setattr("marketlab.agent.httpx.Client", Broken)
     with pytest.raises(ValueError) as caught:
         plan(lab, "检查数据缺口", "fixture")
@@ -111,7 +117,7 @@ def test_authenticated_backend_roles_and_research_lifecycle(
     monkeypatch.setenv("CONTEST_INTERNAL_TOKEN", "internal-fixture")
     viewer = issue("viewer", "viewer", "test-secret-32-characters-at-least")
     admin = issue("admin", "admin", "test-secret-32-characters-at-least")
-    with TestClient(create_app(lab)) as c:
+    with TestClient(create_app(lab), client=("127.0.0.1", 50000)) as c:
         assert c.get("/api/lab/summary").status_code == 403
         c.headers.update(
             {
@@ -165,7 +171,7 @@ def test_pdf_rejects_fake_and_roundtrips_real(lab):  # noqa: F811
     writer.add_blank_page(width=200, height=200)
     file = io.BytesIO()
     writer.write(file)
-    with TestClient(create_app(lab)) as c:
+    with TestClient(create_app(lab), client=("127.0.0.1", 50000)) as c:
         assert (
             c.post(
                 "/api/lab/pdf", files={"file": ("fake.pdf", b"not a PDF")}
@@ -264,7 +270,7 @@ def test_summary_does_not_ship_large_research_results(lab):  # noqa: F811
         "completed",
         {"id": "r", "result": {"large": "x" * 200000}},
     )
-    with TestClient(create_app(lab)) as client:
+    with TestClient(create_app(lab), client=("127.0.0.1", 50000)) as client:
         summary = client.get("/api/lab/summary").json()
         assert summary["tasks"][0]["detail"] == {"id": "r"}
         assert len(client.get("/api/lab/summary").content) < 50000
@@ -343,7 +349,7 @@ def test_public_evidence_download_cannot_escape_curated_directory(
     (folder / "secret-local.json").write_text('{"private":true}')
     (folder / "linked.json").symlink_to(folder / "secret-local.json")
     monkeypatch.setenv("CONTEST_EVIDENCE_DIR", str(folder))
-    with TestClient(create_app(lab)) as c:
+    with TestClient(create_app(lab), client=("127.0.0.1", 50000)) as c:
         assert c.get("/api/lab/reports/accepted.json").json() == {"passed": True}
         assert c.get("/api/lab/reports/secret-local.json").status_code == 404
         assert c.get("/api/lab/reports/linked.json").status_code == 404

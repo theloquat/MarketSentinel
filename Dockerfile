@@ -16,4 +16,4 @@ COPY --from=frontend-build /build/frontend/dist ./frontend/dist
 COPY --from=frontend-build /build/frontend/node_modules/swagger-ui-dist/swagger-ui-bundle.js ./frontend/dist/vendor/swagger-ui-bundle.js
 COPY --from=frontend-build /build/frontend/node_modules/swagger-ui-dist/swagger-ui.css ./frontend/dist/vendor/swagger-ui.css
 USER quantos
-CMD ["python","-m","uvicorn","marketlab.api:app","--host","0.0.0.0","--port","8000"]
+CMD ["python","-m","uvicorn","marketlab.api:create_app","--factory","--host","0.0.0.0","--port","8000"]

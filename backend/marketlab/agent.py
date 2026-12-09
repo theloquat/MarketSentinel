@@ -7,12 +7,13 @@ No scheduler, automatic retry, executable code, private account data or trading.
 from __future__ import annotations
 import json
 import os
+import time
 import uuid
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
 import httpx
 from .contracts import canonical, utcnow
-from .model_connection import normalize
+from .model_connection import model_destination, normalize
 from .research import TOOLS, create
 
 
@@ -26,7 +27,10 @@ def config(lab):
     path = lab.root / "access" / "llm.json"
     if path.is_symlink() or path.parent.is_symlink():
         raise ValueError("配置路径不能是符号链接")
-    return json.loads(path.read_text()) if path.exists() else None
+    if not path.exists():
+        return None
+    values = json.loads(path.read_text())
+    return {**values, **normalize(values, require_model=True)}
 
 
 def public_config(lab):
@@ -135,15 +139,22 @@ def plan(lab, question, actor):
         )
     usage = {}
     try:
-        with httpx.Client(timeout=45, follow_redirects=False) as client:
+        destination, authority, tls_host = model_destination(c["base_url"])
+        with httpx.Client(timeout=45, follow_redirects=False, trust_env=False) as client:
             thinking = (
                 {"thinking": {"type": "disabled"}}
                 if urlsplit(c["base_url"]).hostname == "api.deepseek.com"
                 else {}
             )
-            response = client.post(
-                c["base_url"].rstrip("/") + "/chat/completions",
-                headers={"Authorization": "Bearer " + c["api_key"]},
+            with client.stream(
+                "POST",
+                destination,
+                headers={
+                    "Authorization": "Bearer " + c["api_key"],
+                    "Host": authority,
+                    "Accept-Encoding": "identity",
+                },
+                extensions={"sni_hostname": tls_host},
                 json={
                     "model": c["model"],
                     "messages": [
@@ -155,12 +166,22 @@ def plan(lab, question, actor):
                     **thinking,
                     "response_format": {"type": "json_object"},
                 },
-            )
-        if response.status_code != 200:
-            raise ValueError(
-                "模型服务返回 HTTP " + str(response.status_code) + "；未自动重试"
-            )
-        data = response.json()
+            ) as response:
+                if response.status_code != 200:
+                    raise ValueError(
+                        "模型服务返回 HTTP " + str(response.status_code) + "；未自动重试"
+                    )
+                if response.headers.get("content-encoding", "identity").lower() != "identity":
+                    raise ValueError("模型服务响应压缩方式不受支持")
+                body = bytearray()
+                deadline = time.monotonic() + 45
+                for chunk in response.iter_raw():
+                    if time.monotonic() >= deadline:
+                        raise ValueError("模型服务响应超时")
+                    if len(body) + len(chunk) > 1024 * 1024:
+                        raise ValueError("模型服务响应超出 1 MiB")
+                    body.extend(chunk)
+        data = json.loads(body)
         usage = {
             k: v
             for k, v in data.get("usage", {}).items()

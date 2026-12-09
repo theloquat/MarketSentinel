@@ -84,7 +84,7 @@ def test_authentication_tampering_expiry_and_password():
 
 
 def test_graphql_executes_real_catalog_and_limits(lab):  # noqa: F811
-    with TestClient(create_app(lab)) as c:
+    with TestClient(create_app(lab), client=("127.0.0.1", 50000)) as c:
         response = c.post("/graphql", json={"query": "{ dashboard }"})
         assert response.status_code == 200
         assert (

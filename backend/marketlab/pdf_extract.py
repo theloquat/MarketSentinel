@@ -7,12 +7,9 @@ import sys
 def extract(path):
     import resource
 
-    try:
-        if sys.platform != "linux":
-            raise ValueError()
-        resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
-    except (OSError, ValueError):
-        pass
+    if sys.platform != "linux":
+        raise RuntimeError("PDF 提取需要启用内存限额的 Linux 环境")
+    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
     from pypdf import PdfReader
 
     reader = PdfReader(path, strict=True)

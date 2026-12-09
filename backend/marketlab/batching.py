@@ -8,6 +8,7 @@ from datetime import date
 from itertools import groupby
 from .payloads import wire, window_payload
 from .models import infer
+from .stream_integrity import InvalidReplayData, feature_progress, finite_feature
 
 
 def feature_delivery(rid, batch):
@@ -33,7 +34,8 @@ def transition(spec, card, artifact, latest, alpha, batch):
     core = [latest.get(sid) for sid in spec["core_ids"]]
     valid = all(
         f
-        and f.get("momentum20") is not None
+        and finite_feature(f.get("momentum20"))
+        and finite_feature(f.get("vol20"))
         and 0
         <= (date.fromisoformat(day) - date.fromisoformat(f["available_date"])).days
         <= 7
@@ -48,10 +50,13 @@ def transition(spec, card, artifact, latest, alpha, batch):
         and "2020-01-01" <= day <= spec["end"]
         and (artifact.get("method") == "hmm" or day >= spec["start"])
     ):
-        values = [
-            latest[column.rsplit(":", 1)[0]][column.rsplit(":", 1)[1]]
-            for column in artifact["columns"]
-        ]
+        values = []
+        for column in artifact["columns"]:
+            series, field = column.rsplit(":", 1)
+            value = latest.get(series, {}).get(field)
+            if not finite_feature(value):
+                return latest, alpha, None, False
+            values.append(value)
         started = time.perf_counter_ns()
         prediction = infer(artifact, values, alpha)
         inference_ms = (time.perf_counter_ns() - started) / 1e6
@@ -111,14 +116,20 @@ def feature_group(batches, receipt=None, *, compress=False):
         return
     rid = batches[0]["stream_run_id"]
     if len(batches) > 64 or any(b["stream_run_id"] != rid for b in batches):
-        raise ValueError(
+        raise InvalidReplayData(
             "Feature microbatch must contain at most 64 ordered windows of one run"
         )
+    from .distributed import record_offset
+
     with mysql() as connection, connection.cursor() as cur:
         cur.execute("SELECT * FROM stream_runs WHERE id=%s FOR UPDATE", (rid,))
         run = cur.fetchone()
         if not run:
-            raise ValueError("unknown stream run")
+            raise InvalidReplayData("Unknown stream run")
+        if run["status"] == "failed_integrity":
+            record_offset(cur, receipt)
+            connection.commit()
+            return
         spec = json.loads(run["payload"])
         cur.execute(
             "SELECT payload FROM day_features WHERE run_id=%s ORDER BY day DESC LIMIT 1",
@@ -155,7 +166,7 @@ def feature_group(batches, receipt=None, *, compress=False):
             if day in existing:
                 continue
             if day <= last_day:
-                raise ValueError(
+                raise InvalidReplayData(
                     "feature day moved backwards; explicit new replay required"
                 )
             latest, alpha, result, valid = transition(
@@ -193,14 +204,11 @@ def feature_group(batches, receipt=None, *, compress=False):
             (observations, rid),
         )
         cur.execute("SELECT COUNT(*) n FROM day_features WHERE run_id=%s", (rid,))
-        if cur.fetchone()["n"] == spec.get("expected_days"):
+        if feature_progress(spec, cur.fetchone()["n"], run["processed"] + observations):
             cur.execute(
                 "UPDATE stream_runs SET status='features_completed' WHERE id=%s", (rid,)
             )
-        if receipt:
-            from .distributed import record_offset
-
-            record_offset(cur, receipt)
+        record_offset(cur, receipt)
         connection.commit()
 
 
@@ -259,14 +267,18 @@ def state_group(results, receipt=None):
         return
     rid = results[0]["run_id"]
     if len(results) > 64 or any(r["run_id"] != rid for r in results):
-        raise ValueError(
+        raise InvalidReplayData(
             "State microbatch must contain at most 64 ordered states of one run"
         )
     with mysql() as connection, connection.cursor() as cur:
-        cur.execute("SELECT payload FROM stream_runs WHERE id=%s", (rid,))
+        cur.execute("SELECT payload,status FROM stream_runs WHERE id=%s FOR UPDATE", (rid,))
         row = cur.fetchone()
         if not row:
-            raise ValueError("Unknown stream run")
+            raise InvalidReplayData("Unknown stream run")
+        if row["status"] == "failed_integrity":
+            record_offset(cur, receipt)
+            connection.commit()
+            return
         spec = json.loads(row["payload"])
         cur.execute(
             "SELECT day FROM state_receipts WHERE run_id=%s AND day BETWEEN %s AND %s",
@@ -285,7 +297,7 @@ def state_group(results, receipt=None):
             if day in seen:
                 continue
             if day <= last_day:
-                raise ValueError(
+                raise InvalidReplayData(
                     "State day moved backwards; explicit new replay required"
                 )
             fresh.append(result)

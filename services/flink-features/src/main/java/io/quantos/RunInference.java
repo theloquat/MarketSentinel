@@ -50,8 +50,15 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
         java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
     if (!digest.equals(c.path("card").path("artifact_hash").asText()))
       throw new IllegalArgumentException("Compiled model hash mismatch");
-    return MarketFeatures.JSON.readTree(bytes);
+    JsonNode artifact = MarketFeatures.JSON.readTree(bytes);
+    if (!"observed-changes-20-v1".equals(artifact.path("feature_version").asText()))
+      throw new IllegalArgumentException("Compiled model feature version mismatch");
+    return artifact;
   }
+
+    static boolean finiteFeature(JsonNode value) {
+      return value.isNumber() && Double.isFinite(value.doubleValue());
+    }
 
   @Override
   public void processElement(String raw, Context context, Collector<String> out) throws Exception {
@@ -101,6 +108,7 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
     }
     boolean valid = true, advanced = false;
     List<JsonNode> core = new ArrayList<>();
+    Map<String, JsonNode> readyFeatures = new HashMap<>();
     for (JsonNode id : spec.path("core_ids")) {
       String sid = id.asText(), value = latest.get(sid);
       advanced |= changed.contains(sid);
@@ -112,11 +120,13 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
       long age =
           java.time.temporal.ChronoUnit.DAYS.between(
               LocalDate.parse(f.path("available_date").asText()), LocalDate.parse(day));
-      if (f.path("momentum20").isNull() || !f.has("momentum20") || age < 0 || age > 7) {
+      if (!finiteFeature(f.path("momentum20")) || !finiteFeature(f.path("vol20"))
+          || age < 0 || age > 7) {
         valid = false;
         break;
       }
       core.add(f);
+      readyFeatures.put(sid, f);
     }
     if (valid
         && advanced
@@ -128,8 +138,23 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
       for (int i = 0; i < values.length; i++) {
         String col = artifact.path("columns").get(i).asText();
         int split = col.lastIndexOf(':');
-        JsonNode f = MarketFeatures.parse(latest.get(col.substring(0, split)));
-        values[i] = f.path(col.substring(split + 1)).asDouble();
+        String sid = col.substring(0, split);
+        JsonNode f = readyFeatures.get(sid);
+        if (f == null) {
+          String storedFeature = latest.get(sid);
+          if (storedFeature == null) {
+            finishBatch(batch, day, out);
+            return;
+          }
+          f = MarketFeatures.parse(storedFeature);
+          readyFeatures.put(sid, f);
+        }
+        JsonNode value = f.path(col.substring(split + 1));
+        if (!finiteFeature(value)) {
+          finishBatch(batch, day, out);
+          return;
+        }
+        values[i] = value.doubleValue();
         featureValues.put(col, values[i]);
       }
       double[] previous =
@@ -173,6 +198,10 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
         context.output(STATES, result.toString());
       }
     }
+    finishBatch(batch, day, out);
+  }
+
+  private void finishBatch(ObjectNode batch, String day, Collector<String> out) throws Exception {
     lastDay.update(day);
     if (!projected) {
       batch.put("scored_in_flink", true);

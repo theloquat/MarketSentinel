@@ -25,6 +25,7 @@ const model = {
 };
 const dataset = {
   id: "fixture-only",
+  status: "ready",
   archive_sha256: "synthetic-fixture",
   series_count: 1,
   observation_count: 21,
@@ -150,8 +151,7 @@ describe("critical contest workflows", () => {
     await screen.findByRole("heading", { name: "登录 MarketSentinel" });
     await user.type(screen.getByLabelText("密码"), "synthetic-test-password");
     await user.click(screen.getByRole("button", { name: "登录工作区" }));
-    await screen.findByText("测试资产").catch(() => {});
-    await user.click(screen.getByRole("button", { name: "校验并继续导入" }));
+    await user.click(await screen.findByRole("button", { name: "校验并继续导入" }));
     await screen.findByText(/当前为只读观察员/);
     expect(calls.some((c) => c.path === "/api/lab/import")).toBe(false);
     await user.click(screen.getByRole("button", { name: "历史回放" }));
@@ -163,7 +163,10 @@ describe("critical contest workflows", () => {
     await screen.findByText("测试资产");
     await user.click(screen.getByRole("button", { name: "文本证据" }));
     await user.click(screen.getByRole("button", { name: "检索" }));
-    await screen.findByText("测试材料");
+    await user.click(await screen.findByText("测试材料"));
+    const body = await screen.findByText("<script>不得执行的材料</script>");
+    expect(body.tagName).toBe("PRE");
+    expect(body.querySelector("script")).toBeNull();
     await user.click(screen.getByRole("button", { name: "模型与特征" }));
     await screen.findByRole("heading", { name: "注册表" });
     expect(

@@ -6,6 +6,7 @@ import json
 import os
 import secrets
 import time
+from ipaddress import ip_address
 from fastapi import HTTPException
 from .access_setup import password_hash
 from .contracts import canonical
@@ -54,7 +55,8 @@ def issue(user, role, secret, ttl=1800):
 def verify(token, secret, now=None):
     try:
         header, payload, signature = token.split(".")
-        if json.loads(unb64(header)).get("alg") != "HS256":
+        header_data = json.loads(unb64(header))
+        if not isinstance(header_data, dict) or header_data.get("alg") != "HS256":
             raise ValueError()
         expected = hmac.new(
             secret.encode(), (header + "." + payload).encode(), hashlib.sha256
@@ -64,7 +66,8 @@ def verify(token, secret, now=None):
         claims = json.loads(unb64(payload))
         clock = time.time() if now is None else now
         if (
-            claims["exp"] <= clock
+            not isinstance(claims, dict)
+            or claims["exp"] <= clock
             or claims["iat"] > clock + 30
             or claims["iss"] != "quantos"
             or claims["aud"] != "market-lab"
@@ -89,7 +92,10 @@ def token_from(request):
 
 
 def identity_from(request):
-    claims = verify(token_from(request), os.environ["CONTEST_JWT_SECRET"])
+    secret = os.getenv("CONTEST_JWT_SECRET")
+    if not secret:
+        raise HTTPException(503, "认证配置缺失")
+    claims = verify(token_from(request), secret)
     if os.getenv("CONTEST_MYSQL_HOST"):
         from .distributed import cache
 
@@ -98,8 +104,24 @@ def identity_from(request):
     return claims
 
 
+def auth_required(connection):
+    mode = os.getenv("CONTEST_AUTH_REQUIRED", "1")
+    if mode == "0" and connection.client:
+        try:
+            return not ip_address(connection.client.host).is_loopback
+        except ValueError:
+            return True
+    return True
+
+
+def internal_gateway(connection):
+    expected = os.getenv("CONTEST_INTERNAL_TOKEN")
+    provided = connection.headers.get("x-internal-token", "")
+    return bool(expected and hmac.compare_digest(provided.encode(), expected.encode()))
+
+
 def require_role(request, minimum="viewer"):
-    if not os.getenv("CONTEST_AUTH_REQUIRED") == "1":
+    if not auth_required(request):
         return {"sub": "local-test", "role": "admin"}
     claims = identity_from(request)
     if ROLES[claims["role"]] < ROLES[minimum]:

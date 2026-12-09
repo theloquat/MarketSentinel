@@ -10,6 +10,7 @@ import time
 import orjson as json
 
 from .payloads import append_columnar_fact, columnar_day, wire, window_payload
+from .stream_integrity import InvalidReplayData, feature_progress
 
 
 def initialize_writer():
@@ -31,7 +32,7 @@ def window_event_ids(batch):
         not isinstance(ids, list) or not ids or len(ids) != feature_count(batch)
         or any(not isinstance(event_id, str) or not event_id for event_id in ids)
     ):
-        raise ValueError("Invalid packed feature identity list")
+        raise InvalidReplayData("Invalid packed feature identity list")
     return ids
 
 
@@ -42,12 +43,17 @@ def persist_windows(rid, batches, compress, direct_columnar=False):
     with mysql() as connection, connection.cursor() as cur:
         dates = tuple(batch["day"] for batch in batches)
         cur.execute(
-            "SELECT day FROM feature_window_receipts WHERE run_id=%s AND day IN ("
-            + ",".join(["%s"] * len(dates))
-            + ")",
-            (rid, *dates),
+            "SELECT r.status, w.day FROM stream_runs r "
+            "LEFT JOIN feature_window_receipts w ON w.run_id=r.id AND w.day IN ("
+            + ",".join(["%s"] * len(dates)) + ") WHERE r.id=%s",
+            (*dates, rid),
         )
-        done = {row["day"] for row in cur.fetchall()}
+        receipts = cur.fetchall()
+        if not receipts:
+            raise InvalidReplayData("Unknown stream run")
+        if receipts[0]["status"] == "failed_integrity":
+            return
+        done = {row["day"] for row in receipts}
         fresh = [batch for batch in batches if batch["day"] not in done]
         if not fresh:
             return
@@ -59,9 +65,12 @@ def persist_windows(rid, batches, compress, direct_columnar=False):
                 run_bytes = rid.encode()
                 for batch in fresh:
                     if "feature_rowbinary_v1" in batch:
-                        encoded = b64decode(batch["feature_rowbinary_v1"], validate=True)
+                        try:
+                            encoded = b64decode(batch["feature_rowbinary_v1"], validate=True)
+                        except (ValueError, TypeError):
+                            raise InvalidReplayData("Invalid packed feature window") from None
                         if not encoded:
-                            raise ValueError("Empty packed feature window")
+                            raise InvalidReplayData("Empty packed feature window")
                         rows.extend(encoded)
                         continue
                     day_bytes = columnar_day(batch["day"])
@@ -135,7 +144,9 @@ def unique_windows(messages):
         if previous is None:
             runs[rid][day] = {**batch, "_received_at_ns": received}
         elif window_event_ids(previous) != window_event_ids(batch):
-            raise ValueError("Conflicting immutable feature windows in the same poll")
+            raise InvalidReplayData(
+                "Conflicting immutable feature windows in the same poll", message.offset
+            )
     return runs
 
 
@@ -149,7 +160,9 @@ def commit_progress(runs, receipt):
             )
             run = cur.fetchone()
             if not run:
-                raise ValueError("Unknown stream run")
+                raise InvalidReplayData("Unknown stream run")
+            if run["status"] == "failed_integrity":
+                continue
             spec = json.loads(run["payload"])
             if spec.get("inference_engine") != "flink-compiled-v1":
                 raise ValueError(
@@ -162,16 +175,7 @@ def commit_progress(runs, receipt):
             )
             row = cur.fetchone()
             days, observations = row["days"], int(row["n"])
-            expected = spec["expected_days"], spec["input_records"]
-            if (
-                days > expected[0]
-                or observations > expected[1]
-                or (days == expected[0] and observations != expected[1])
-            ):
-                raise ValueError(
-                    "Committed feature counts do not match the run manifest"
-                )
-            if (days, observations) == expected and run["status"] != "failed_integrity":
+            if feature_progress(spec, days, observations):
                 cur.execute(
                     "UPDATE stream_runs SET processed=%s,status='features_completed' WHERE id=%s",
                     (observations, rid),

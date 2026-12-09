@@ -20,12 +20,10 @@ async def websocket_events(ws: WebSocket):
     if origin and urlsplit(origin).netloc != host:
         await ws.close(code=1008)
         return
-    if os.getenv("CONTEST_AUTH_REQUIRED") == "1":
-        import hmac
+    from .security import auth_required, internal_gateway
 
-        if not hmac.compare_digest(
-            ws.headers.get("x-internal-token", ""), os.environ["CONTEST_INTERNAL_TOKEN"]
-        ):
+    if auth_required(ws):
+        if not internal_gateway(ws):
             await ws.close(code=1008)
             return
         try:

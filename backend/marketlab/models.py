@@ -98,6 +98,19 @@ def load(lab, model_id):
     return card, artifact
 
 
+def load_for_replay(lab, model_id):
+    card, artifact = load(lab, model_id)
+    if card.get("converged") is False:
+        raise ValueError("模型未收敛，不能激活或创建新回放")
+    validate_features(artifact, artifact["columns"])
+    return card, artifact
+
+
+def validate_features(artifact, columns, version=FEATURE_VERSION):
+    if artifact.get("feature_version") != version or list(columns) != artifact["columns"]:
+        raise ValueError("冻结模型与当前特征列或特征版本不兼容")
+
+
 def infer(artifact, values, previous=None):
     if artifact.get("inference") == "causal-filter-v1":
         from .modeling import filtered_inference

@@ -1,18 +1,22 @@
 from __future__ import annotations
 import hashlib
-import hmac
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
+import uuid
 from datetime import date
 from pathlib import Path
 from fastapi import HTTPException, Request, Response, File, Form, UploadFile
+from starlette.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ConfigDict
 from .contracts import canonical, identity, utcnow
 from .security import (
+    auth_required,
+    internal_gateway,
     require_role,
     identity_from,
     issue,
@@ -61,17 +65,14 @@ def install(app, lab, summary, task):
     async def authentication(request, call_next):
         path = request.url.path
         if (
-            os.getenv("CONTEST_AUTH_REQUIRED") == "1"
+            auth_required(request)
             and path != "/health"
             and (
                 path.startswith(("/api/", "/auth/"))
                 or path in ("/graphql", "/docs", "/openapi.json")
             )
         ):
-            if not hmac.compare_digest(
-                request.headers.get("x-internal-token", ""),
-                os.environ.get("CONTEST_INTERNAL_TOKEN", "disabled"),
-            ):
+            if not internal_gateway(request):
                 return JSONResponse({"detail": "请通过统一网关访问"}, 403)
             if path != "/auth/login":
                 try:
@@ -85,7 +86,7 @@ def install(app, lab, summary, task):
                             else "viewer"
                         )
                     )
-                    claims = require_role(request, minimum)
+                    claims = await run_in_threadpool(require_role, request, minimum)
                     request.state.actor = claims["sub"]
                 except HTTPException as exc:
                     return JSONResponse({"detail": exc.detail}, exc.status_code)
@@ -95,7 +96,9 @@ def install(app, lab, summary, task):
             "HEAD",
             "OPTIONS",
         ):
-            lab.execute(
+            request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+            await run_in_threadpool(
+                lab.execute,
                 "INSERT INTO audit(at,actor,action,subject,detail) VALUES(?,?,?,?,?)",
                 (
                     utcnow(),
@@ -105,7 +108,7 @@ def install(app, lab, summary, task):
                     canonical(
                         {
                             "status": response.status_code,
-                            "request_id": request.headers.get("x-request-id", ""),
+                            "request_id": request_id,
                         }
                     ),
                 ),
@@ -122,7 +125,10 @@ def install(app, lab, summary, task):
         good = password_ok(body.password, user["password_hash"] if user else dummy)
         if not user or not good:
             raise HTTPException(401, "用户名或密码不正确")
-        token = issue(body.username, user["role"], os.environ["CONTEST_JWT_SECRET"])
+        secret = os.getenv("CONTEST_JWT_SECRET")
+        if not secret:
+            raise HTTPException(503, "认证配置缺失")
+        token = issue(body.username, user["role"], secret)
         response.set_cookie(
             "quantos_session",
             token,
@@ -150,15 +156,18 @@ def install(app, lab, summary, task):
 
     @app.post("/auth/logout")
     def logout(request: Request, response: Response):
-        if os.getenv("CONTEST_AUTH_REQUIRED") == "1":
+        if auth_required(request) and os.getenv("CONTEST_MYSQL_HOST"):
             from .distributed import cache
 
             c = identity_from(request)
-            cache().set(
-                "quantos:revoked:" + c["jti"],
-                "1",
-                ex=max(1, int(c["exp"] - time.time())),
-            )
+            # Use one Redis connection for SET and WAITAOF. Acknowledge
+            # logout only after the local append-only log is durable.
+            with cache().pipeline(transaction=False) as pipe:
+                pipe.set("quantos:revoked:" + c["jti"], "1", ex=max(1, int(c["exp"] - time.time())))
+                pipe.execute_command("WAITAOF", 1, 0, 2000)
+                _, (local, _) = pipe.execute()
+            if local != 1:
+                raise HTTPException(503, "注销暂未持久保存，请重试")
         response.delete_cookie("quantos_session", path="/")
         return {"status": "logged_out"}
 
@@ -196,9 +205,9 @@ def install(app, lab, summary, task):
 
     @app.post("/api/lab/models/active")
     def activate(body: Alias, request: Request):
-        from .models import load
+        from .models import load_for_replay
 
-        card, _ = load(lab, body.model_id)
+        card, _ = load_for_replay(lab, body.model_id)
         actor = require_role(request, "researcher")["sub"]
         with lab.db() as c:
             previous = c.execute(
@@ -276,9 +285,14 @@ def install(app, lab, summary, task):
             }
             if body.status not in permitted.get(row["status"], set()):
                 raise ValueError("当前阶段不能执行该操作")
+            spec = json.loads(row["spec"])
+            if body.status == "approved" and not spec.get("dataset_id"):
+                from .research import research_dataset
+
+                spec["dataset_id"] = research_dataset(lab, spec)
             c.execute(
-                "UPDATE research SET status=?,updated_at=? WHERE id=?",
-                (body.status, utcnow(), rid),
+                "UPDATE research SET status=?,spec=?,updated_at=? WHERE id=?",
+                (body.status, canonical(spec), utcnow(), rid),
             )
             c.execute(
                 "INSERT INTO audit(at,actor,action,subject,detail) VALUES(?,?,?,?,?)",
@@ -336,31 +350,41 @@ def install(app, lab, summary, task):
         }
 
     @app.post("/api/lab/pdf", status_code=201)
-    async def pdf(
+    def pdf(
         file: UploadFile = File(...),
         source_url: str = Form(""),
         published_at: str = Form(""),
     ):
-        data = await file.read(10 * 1024 * 1024 + 1)
+        data = file.file.read(10 * 1024 * 1024 + 1)
         if len(data) > 10 * 1024 * 1024 or not data.startswith(b"%PDF-"):
             raise ValueError("仅接受10MB以内的真实PDF")
         sha = hashlib.sha256(data).hexdigest()
         path = lab.root / "raw" / ("pdf-" + sha + ".pdf")
-        path.write_bytes(data)
-        result = subprocess.run(
-            [
-                sys.executable,
-                str(Path(__file__).with_name("pdf_extract.py")),
-                str(path),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
-        if result.returncode:
-            raise ValueError("PDF解析失败或超出资源限制")
-        pages = json.loads(result.stdout)
         ds = lab.dataset()["id"]
+        with tempfile.TemporaryDirectory(dir=path.parent, prefix="pdf-parse-") as directory:
+            candidate = Path(directory) / "source.pdf"
+            candidate.write_bytes(data)
+            try:
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(Path(__file__).with_name("pdf_extract.py")),
+                        str(candidate),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                )
+            except subprocess.TimeoutExpired:
+                raise ValueError("PDF解析超时") from None
+            if result.returncode:
+                raise ValueError("PDF解析失败或超出资源限制")
+            pages = json.loads(result.stdout)
+            candidate.replace(path)
+        if os.getenv("CONTEST_MYSQL_HOST"):
+            from .distributed import s3
+
+            s3().fput_object("quantos", "documents/" + sha + ".pdf", str(path))
         did = identity([ds, sha])
         with lab.db() as c:
             c.execute(
@@ -389,10 +413,6 @@ def install(app, lab, summary, task):
                 "INSERT OR IGNORE INTO pdf_pages VALUES(?,?,?)",
                 [(did, p["page"], p["text"]) for p in pages],
             )
-        if os.getenv("CONTEST_MYSQL_HOST"):
-            from .distributed import s3
-
-            s3().fput_object("quantos", "documents/" + sha + ".pdf", str(path))
         return {
             "id": did,
             "sha256": sha,
@@ -487,7 +507,7 @@ def install(app, lab, summary, task):
             raise ValueError("模型配置包含未知字段")
         from .agent import save_config
 
-        return save_config(lab, body)
+        return await run_in_threadpool(save_config, lab, body)
 
     @app.post("/api/lab/agent/plan", status_code=202)
     async def agent_plan(request: Request):

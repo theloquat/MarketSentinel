@@ -1,6 +1,7 @@
 [
   {
     "artifact": {
+      "feature_version": "observed-changes-20-v1",
       "columns": [
         "x",
         "y"
@@ -172,11 +173,12 @@
         }
       }
     ],
-    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"hmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
-    "artifact_hash": "eaf285ecc63abc894efe8b2640333e4cc23574a4e602f0fb769ef508b6684573"
+    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"feature_version\":\"observed-changes-20-v1\",\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"hmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
+    "artifact_hash": "0bfe23831be9277cb5f33bc7c7eafb47dd8a3bc064afcac21b21b84dd80d7526"
   },
   {
     "artifact": {
+      "feature_version": "observed-changes-20-v1",
       "columns": [
         "x",
         "y"
@@ -364,11 +366,12 @@
         }
       }
     ],
-    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"hmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"projection\":{\"center\":[0.01,-0.02],\"components\":[[0.8,0.6],[-0.6,0.8]]},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
-    "artifact_hash": "cd1db6d1149222eb45cc80b30c3c80ab97070aeff0b2675a8c681e22c6e050a8"
+    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"feature_version\":\"observed-changes-20-v1\",\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"hmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"projection\":{\"center\":[0.01,-0.02],\"components\":[[0.8,0.6],[-0.6,0.8]]},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
+    "artifact_hash": "88fa05c5215826c8d48350150d572e282ed0573ddf200ee958d369e4046c856a"
   },
   {
     "artifact": {
+      "feature_version": "observed-changes-20-v1",
       "columns": [
         "x",
         "y"
@@ -515,11 +518,12 @@
         }
       }
     ],
-    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"gmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
-    "artifact_hash": "537ef8cca13ae5e1467a0bfa296113e40a211e13fca0964032bbdd6a94f2037c"
+    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"feature_version\":\"observed-changes-20-v1\",\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"gmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
+    "artifact_hash": "df63473d7837e5ae672617fc2e1813bc989e05d04f8972e632290dc8afd1a8a4"
   },
   {
     "artifact": {
+      "feature_version": "observed-changes-20-v1",
       "columns": [
         "x",
         "y"
@@ -682,7 +686,7 @@
         }
       }
     ],
-    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"gmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"projection\":{\"center\":[0.01,-0.02],\"components\":[[0.8,0.6],[-0.6,0.8]]},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
-    "artifact_hash": "4887f877b745898ffe6f88fa0820b441202d1c4e7c82f403e94c3baf577639a6"
+    "canonical": "{\"columns\":[\"x\",\"y\"],\"covariances\":[[0.6,1.2],[1.3,0.7]],\"feature_version\":\"observed-changes-20-v1\",\"mean\":[0.2,-0.1],\"means\":[[-0.7,0.5],[0.8,-0.5]],\"method\":\"gmm\",\"names\":{\"0\":\"低压力\",\"1\":\"高压力\"},\"projection\":{\"center\":[0.01,-0.02],\"components\":[[0.8,0.6],[-0.6,0.8]]},\"risk_axis\":[-0.4,0.6],\"scale\":[1.5,0.8],\"transition\":[[0.93,0.07],[0.08,0.92]],\"weights\":[0.6,0.4]}",
+    "artifact_hash": "3de9092455593a4b0bf805b87e3aa07113b758eec8f4b5c0bb03461f5cfe4d67"
   }
 ]

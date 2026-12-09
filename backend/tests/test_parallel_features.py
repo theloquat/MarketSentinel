@@ -40,11 +40,11 @@ def test_parallel_poll_deduplicates_windows_and_rejects_conflicting_or_unscored_
         "scored_in_flink": True,
         "features": [{"event_id": "a"}],
     }
-    message = SimpleNamespace(value=batch)
+    message = SimpleNamespace(value=batch, offset=1)
     result = unique_windows([message, message])
     assert list(result["run"]) == [batch["day"]]
     assert result["run"][batch["day"]]["features"] == batch["features"]
-    changed = SimpleNamespace(value={**batch, "features": [{"event_id": "b"}]})
+    changed = SimpleNamespace(value={**batch, "features": [{"event_id": "b"}]}, offset=2)
     with pytest.raises(ValueError, match="Conflicting"):
         unique_windows([message, changed])
     with pytest.raises(ValueError, match="scored"):

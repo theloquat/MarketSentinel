@@ -56,11 +56,16 @@ PY
     mv .quantos-contest/build-source.sha256.part .quantos-contest/build-source.sha256
     ;;
   stop) python3 scripts/contest_checkpoint.py; compose stop ;;
+  stop-without-savepoint)
+    echo '不创建新 Savepoint；下次启动沿用已有恢复设置。' >&2
+    compose stop
+    ;;
   status) compose ps ;;
   logs) compose logs --tail=100 ;;
   local)
     export PYTHONPATH=backend
-    exec .venv/bin/python -m uvicorn marketlab.api:app --host 127.0.0.1 --port 18080
+    export CONTEST_AUTH_REQUIRED=0
+    exec .venv/bin/python -m uvicorn marketlab.api:create_app --factory --host 127.0.0.1 --port 18080
     ;;
-  *) echo 'Usage: scripts/contest.sh setup|credentials|build|start|stop|status|logs|local'; exit 2 ;;
+  *) echo 'Usage: scripts/contest.sh setup|credentials|build|start|stop|stop-without-savepoint|status|logs|local'; exit 2 ;;
 esac

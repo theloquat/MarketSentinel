@@ -187,7 +187,7 @@ def test_tampered_model_rejected(lab):
 
 
 def test_api_validation_evidence_and_origin(lab):
-    with TestClient(create_app(lab)) as client:
+    with TestClient(create_app(lab), client=("127.0.0.1", 50000)) as client:
         assert client.get("/health").json()["llm_calls"] == 0
         response = client.get("/api/lab/summary")
         assert response.status_code == 200
@@ -227,7 +227,7 @@ def test_serves_independent_frontend_without_rewriting_html(lab, tmp_path, monke
     html = "<title>MarketSentinel</title>"
     index.write_text(html)
     monkeypatch.setattr(api, "ROOT", tmp_path)
-    with TestClient(api.create_app(lab)) as client:
+    with TestClient(api.create_app(lab), client=("127.0.0.1", 50000)) as client:
         assert client.get("/lab").text == html
         redirect = client.get("/", follow_redirects=False)
         assert redirect.status_code == 307

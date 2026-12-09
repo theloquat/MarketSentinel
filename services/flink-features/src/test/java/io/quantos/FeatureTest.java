@@ -51,6 +51,20 @@ class FeatureTest {
   }
 
   @Test
+  void rejectedRevisionCannotReplaceTheRestorableObservationGuard() {
+    JsonNode a = MarketFeatures.parse(
+        "{\"available_date\":\"2020-02-04\",\"observation_date\":\"2020-02-02\",\"event_id\":\"a\"}");
+    JsonNode revision = MarketFeatures.parse(
+        "{\"available_date\":\"2020-02-10\",\"observation_date\":\"2020-02-02\",\"event_id\":\"b\"}");
+    JsonNode next = MarketFeatures.parse(
+        "{\"available_date\":\"2020-02-05\",\"observation_date\":\"2020-02-03\",\"event_id\":\"c\"}");
+    var restored = MarketFeatures.parse(MarketFeatures.guardRecord(a, true).toString());
+    assertEquals("historical_revision_requires_new_run", MarketFeatures.disposition(restored, revision));
+    assertEquals("accept", MarketFeatures.disposition(restored, next));
+    assertEquals("duplicate", MarketFeatures.disposition(restored, a));
+  }
+
+  @Test
   void invalidRecordsDoNotAdvanceWatermarksOrPoisonTheJob() {
     assertEquals(Long.MIN_VALUE, MarketFeatures.timestamp("broken json"));
     assertEquals("_invalid", MarketFeatures.routingKey("broken json"));
@@ -132,7 +146,7 @@ class FeatureTest {
     assertArrayEquals(restoredTail.values(), decodedTail.values());
     var current = rows.get(20);
     assertEquals(
-        "duplicate", MarketFeatures.disposition(MarketFeatures.guardRecord(current), current));
+        "duplicate", MarketFeatures.disposition(MarketFeatures.guardRecord(current, false), current));
     assertEquals("r|s", MarketFeatures.routingKey("{\"stream_run_id\":\"r\",\"series_id\":\"s\"}"));
   }
 }

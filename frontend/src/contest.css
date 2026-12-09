@@ -209,7 +209,7 @@ svg { flex-shrink: 0; }
 .lab-stats small {
   font-size: 14px;
   line-height: 1.7;
-  color: #8490a1;
+  color: #59677a;
 }
 .lab-stats.compact {
   grid-template-columns: repeat(3, 1fr);
@@ -333,12 +333,12 @@ svg { flex-shrink: 0; }
 }
 .lab-muted {
   font-size: 15px;
-  color: #7a879a;
+  color: #59677a;
   line-height: 1.8;
 }
 .lab-empty {
   padding: 30px 10px;
-  color: #8c98aa;
+  color: #59677a;
   text-align: center;
 }
 .lab-table {
@@ -353,7 +353,7 @@ svg { flex-shrink: 0; }
 .lab-table th {
   font-weight: 500;
   background: #f7f9fc;
-  color: #7d8aa0;
+  color: #59677a;
   white-space: nowrap;
 }
 .lab-table th,
@@ -441,7 +441,7 @@ svg { flex-shrink: 0; }
     monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #62728a;
+  color: #576479;
   max-height: 480px;
   overflow: auto;
 }

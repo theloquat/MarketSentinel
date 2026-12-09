@@ -25,6 +25,27 @@ from .storage import Lab
 
 csv.field_size_limit(32 * 1024 * 1024)
 
+MIB = 1024 * 1024
+MAX_ARCHIVE_BYTES = 4 * 1024 * MIB
+
+
+def check_archive(archive):
+    members = archive.infolist()
+    if len(members) > 10_000 or sum(m.file_size for m in members) > MAX_ARCHIVE_BYTES:
+        raise ValueError("归档文件数或解压总量超出限制")
+    if any(
+        m.file_size > 2560 * MIB
+        or m.file_size > max(m.compress_size, 1) * 1000
+        for m in members
+    ):
+        raise ValueError("归档成员大小或压缩比超出限制")
+
+
+def read_member(archive, name, limit=64 * MIB):
+    if archive.getinfo(name).file_size > limit:
+        raise ValueError(f"源文件过大: {name}")
+    return archive.read(name)
+
 
 def file_hash(path):
     h = hashlib.sha256()
@@ -60,17 +81,43 @@ def writer_lock(lab):
 
 def import_archive(lab: Lab, archive: Path, documents=True):
     with writer_lock(lab):
-        return _import(lab, archive.resolve(), documents)
+        archive = archive.resolve()
+        if archive.stat().st_size > MAX_ARCHIVE_BYTES:
+            raise ValueError("原始归档过大")
+        sha = file_hash(archive)
+        ds = identity({"archive": sha, "normalizer": "official-v1", "policy": POLICY})[:24]
+        previous = ready_manifest(lab, ds)
+        if previous and documents and not previous.get("documents_requested"):
+            # An expanded import has its own identity. Existing price-only
+            # models and replays continue to reference the original version.
+            ds = identity({"base_dataset": ds, "include_documents": True})[:24]
+            previous = ready_manifest(lab, ds)
+        if previous:
+            return previous
+        try:
+            return _import(lab, archive, documents, sha, ds)
+        except Exception:
+            lab.execute(
+                "UPDATE datasets SET status='failed' WHERE id=? AND status='importing'",
+                (ds,),
+            )
+            raise
 
 
-def _import(lab, archive, documents):
-    sha = file_hash(archive)
-    ds = identity({"archive": sha, "normalizer": "official-v1", "policy": POLICY})[:24]
+def ready_manifest(lab, ds):
+    import json
+
+    rows = lab.rows("SELECT manifest FROM datasets WHERE id=? AND status='ready'", (ds,))
+    return json.loads(rows[0]["manifest"]) if rows else None
+
+
+def _import(lab, archive, documents, sha, ds):
     raw = lab.root / "raw" / sha
     raw.mkdir(exist_ok=True)
     inner_path = raw / "sources.zip"
     if not inner_path.exists():
         with zipfile.ZipFile(archive) as outer:
+            check_archive(outer)
             members = [
                 n
                 for n in outer.namelist()
@@ -102,9 +149,10 @@ def _import(lab, archive, documents):
         (ds, canonical(manifest), "importing"),
     )
     with zipfile.ZipFile(inner_path) as z:
+        check_archive(z)
         dictionary = next(n for n in z.namelist() if n.endswith("代码对照.csv"))
         with io.TextIOWrapper(
-            z.open(dictionary), encoding="utf-8-sig", newline=""
+            io.BytesIO(read_member(z, dictionary, 2 * MIB)), encoding="utf-8-sig", newline=""
         ) as f:
             catalog = list(csv.DictReader(f))
         for item in catalog:
@@ -149,7 +197,7 @@ def _import(lab, archive, documents):
 
 
 def ingest_prices(lab, z, filename, meta):
-    content = z.read(filename)
+    content = read_member(z, filename)
     sha = hashlib.sha256(content).hexdigest()
     target = (
         lab.root
@@ -235,6 +283,7 @@ def ingest_documents(lab, z, name, ds):
         (ds, name, "importing", 0, "{}"),
     )
     batch, count, invalid = [], 0, 0
+    malformed, malformed_samples = 0, []
 
     def add(kind, line, title, body, day, raw, trust="C_unknown_time"):
         nonlocal count, invalid
@@ -273,7 +322,13 @@ def ingest_documents(lab, z, name, ds):
 
     try:
         if name.endswith(".xlsx"):
-            wb = load_workbook(io.BytesIO(z.read(name)), read_only=True, data_only=True)
+            content = io.BytesIO(read_member(z, name))
+            with zipfile.ZipFile(content) as workbook:
+                check_archive(workbook)
+                if any(m.file_size > 128 * MIB for m in workbook.infolist()):
+                    raise ValueError(f"工作簿成员过大: {name}")
+            content.seek(0)
+            wb = load_workbook(content, read_only=True, data_only=True)
             for sheet in wb:
                 iterator = sheet.iter_rows(values_only=True)
                 header = [str(v) for v in next(iterator)]
@@ -308,6 +363,7 @@ def ingest_documents(lab, z, name, ds):
                     shutil.copyfileobj(src, out, 1024 * 1024)
                 cache.with_suffix(".part").replace(cache)
             with zipfile.ZipFile(cache) as nested:
+                check_archive(nested)
                 for member in sorted(
                     n for n in nested.namelist() if not n.endswith("/")
                 ):
@@ -317,9 +373,12 @@ def ingest_documents(lab, z, name, ds):
                         ) as f:
                             for line, row in enumerate(csv.reader(f), 1):
                                 if len(row) != 11:
-                                    raise ValueError(
-                                        f"news schema: expected 11 columns at {line}, got {len(row)}"
-                                    )
+                                    malformed += 1
+                                    if len(malformed_samples) < 20:
+                                        malformed_samples.append(
+                                            {"member": member, "row": line, "columns": len(row)}
+                                        )
+                                    continue
                                 add(
                                     "news",
                                     f"{member}:{line}",
@@ -333,7 +392,7 @@ def ingest_documents(lab, z, name, ds):
                                     },
                                 )
                     elif member.endswith(".md"):
-                        body = nested.read(member).decode("utf-8-sig")
+                        body = read_member(nested, member, 4 * MIB).decode("utf-8-sig")
                         import re
 
                         match = re.search(
@@ -366,13 +425,20 @@ def ingest_documents(lab, z, name, ds):
                         row,
                         "C_posthoc_collection",
                     )
+        if malformed and not count:
+            raise ValueError("新闻来源没有匹配的 11 列记录")
         flush()
         lab.execute(
             "UPDATE sources SET status=?,count=?,detail=? WHERE dataset_id=? AND path=?",
             (
                 "ready",
                 count,
-                canonical({"unknown_date": invalid, "semantic_model_input": False}),
+                canonical({
+                    "unknown_date": invalid,
+                    "semantic_model_input": False,
+                    "malformed_rows": malformed,
+                    "malformed_samples": malformed_samples,
+                }),
                 ds,
                 name,
             ),

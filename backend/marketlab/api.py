@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import uuid
 import threading
@@ -17,9 +18,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .contracts import ReplayRequest, utcnow
 from .ingest import import_archive
-from .models import train
+from .modeling import fit_candidate
 from .replay import advance, create_run
 from .storage import Lab, ROOT
+
+log = logging.getLogger(__name__)
 
 
 class TrainRequest(BaseModel):
@@ -37,6 +40,7 @@ class Disposition(BaseModel):
 
 
 def create_app(lab=None):
+    test_hosts = ["testserver"] if lab is not None else []
     lab = lab or Lab()
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="market-lab")
     slots = threading.BoundedSemaphore(8)
@@ -73,7 +77,7 @@ def create_app(lab=None):
     )
     app.add_middleware(
         TrustedHostMiddleware,
-        allowed_hosts=["127.0.0.1", "localhost", "testserver", "data-api"],
+        allowed_hosts=["127.0.0.1", "localhost", "data-api", *test_hosts],
     )
 
     @app.middleware("http")
@@ -99,18 +103,27 @@ def create_app(lab=None):
         if not slots.acquire(blocking=False):
             raise HTTPException(429, "后台队列已满，请等待任务完成")
         tid = uuid.uuid4().hex[:24]
-        lab.task(tid, kind, "queued", {})
 
         def run():
-            lab.task(tid, kind, "running", {})
             try:
+                lab.task(tid, kind, "running", {})
                 lab.task(tid, kind, "completed", function())
             except Exception as exc:
                 lab.task(tid, kind, "failed", {"error": str(exc)})
             finally:
                 slots.release()
 
-        executor.submit(run)
+        try:
+            lab.task(tid, kind, "queued", {})
+            executor.submit(run)
+        except Exception:
+            slots.release()
+            log.exception("Unable to queue task %s", tid)
+            try:
+                lab.task(tid, kind, "failed", {"error": "后台任务未能入队"})
+            except Exception:
+                log.exception("Unable to record failure for task %s", tid)
+            raise HTTPException(503, "后台任务未能入队") from None
         return {"task_id": tid}
 
     @app.get("/health")
@@ -128,7 +141,7 @@ def create_app(lab=None):
             {**json.loads(r["manifest"]), "status": r["status"]}
             for r in lab.rows("SELECT * FROM datasets ORDER BY rowid DESC")
         ]
-        ds = datasets[0]["id"] if datasets else None
+        ds = next((d["id"] for d in datasets if d["status"] == "ready"), None)
         return {
             "datasets": datasets,
             "series": lab.series(ds) if ds else [],
@@ -224,7 +237,10 @@ def create_app(lab=None):
 
         date.fromisoformat(body.train_end)
         ds = lab.dataset()["id"]
-        return task("train_gmm", lambda: train(lab, ds, body.train_end))
+        return task(
+            "train_gmm",
+            lambda: fit_candidate(lab, ds, body.train_end, method="gmm", reduction="none"),
+        )
 
     @app.get("/api/lab/series/{sid}/observations")
     def observations(sid: str, limit: int = 100, offset: int = 0):
@@ -337,12 +353,15 @@ def create_app(lab=None):
     def stream_status():
         from .distributed import stream_rows, infrastructure_status
 
+        if not os.getenv("CONTEST_MYSQL_HOST"):
+            return {"available": False, "reason": "当前为离线参照路径"}
         try:
             return {**infrastructure_status(), "runs": stream_rows("stream_runs")}
         except Exception:
+            log.exception("Unable to read distributed replay status")
             return {
                 "available": False,
-                "reason": "分布式服务未连接；当前为离线参照路径",
+                "reason": "分布式运行状态读取失败，请查看服务日志",
             }
 
     @app.post("/api/lab/stream", status_code=202)
@@ -376,7 +395,8 @@ def create_app(lab=None):
 
             with mysql() as c, c.cursor() as cur:
                 cur.execute(
-                    "UPDATE stream_runs SET status='publish_failed',error='Task queue rejected; resume explicitly.' WHERE id=%s",
+                    "UPDATE stream_runs SET status='publish_failed',error='Task queue rejected; resume explicitly.' "
+                    "WHERE id=%s AND status='publishing'",
                     (spec["id"],),
                 )
                 c.commit()
@@ -496,6 +516,3 @@ def create_app(lab=None):
         )
 
     return app
-
-
-app = create_app()

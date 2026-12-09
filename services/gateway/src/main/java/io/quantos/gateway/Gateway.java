@@ -80,6 +80,7 @@ public final class Gateway {
       errors = new AtomicLong(),
       limited = new AtomicLong();
   final Set<WebSocketChannel> channels = ConcurrentHashMap.newKeySet();
+  final Map<String, Integer> channelsByUser = new HashMap<>();
 
   public static void main(String[] args) {
     java.security.Security.setProperty("networkaddress.cache.ttl", "1");
@@ -104,6 +105,7 @@ public final class Gateway {
     e.setStatusCode(code);
     e.getResponseHeaders().put(Headers.CONTENT_TYPE, "application/json; charset=utf-8");
     e.getResponseHeaders().put(new HttpString("Cache-Control"), "no-store");
+    securityHeaders(e);
     e.getResponseSender().send(value);
   }
 
@@ -208,7 +210,7 @@ public final class Gateway {
         return;
       }
       if (path.equals("/api/lab/events")) {
-        websocket(e, token(e), origin, host);
+        websocket(e, token(e), claims.user(), origin, host);
         return;
       }
       e.startBlocking();
@@ -326,15 +328,44 @@ public final class Gateway {
               new HttpString("Server-Timing"),
               "gateway;dur=" + ((System.nanoTime() - started) / 1e6));
     e.getResponseHeaders().put(Headers.CONTENT_TYPE, r.type());
-    e.getResponseHeaders().put(new HttpString("X-Content-Type-Options"), "nosniff");
+    securityHeaders(e);
     e.getResponseSender().send(ByteBuffer.wrap(r.body()));
   }
 
-  void websocket(HttpServerExchange e, String token, String origin, String host) throws Exception {
+  static void securityHeaders(HttpServerExchange e) {
+    var headers = e.getResponseHeaders();
+    headers.put(new HttpString("X-Content-Type-Options"), "nosniff");
+    headers.put(new HttpString("X-Frame-Options"), "DENY");
+    headers.put(new HttpString("Referrer-Policy"), "same-origin");
+    headers.put(
+        new HttpString("Content-Security-Policy"),
+        "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  }
+
+  boolean reserveChannel(String user, WebSocketChannel channel) {
+    synchronized (channelsByUser) {
+      int count = channelsByUser.getOrDefault(user, 0);
+      if (channels.size() >= 256 || count >= 8) return false;
+      channelsByUser.put(user, count + 1);
+      channels.add(channel);
+    }
+    channel.addCloseTask(c -> {
+      synchronized (channelsByUser) {
+        if (channels.remove(c))
+          channelsByUser.computeIfPresent(user, (key, n) -> n == 1 ? null : n - 1);
+      }
+    });
+    return true;
+  }
+
+  void websocket(HttpServerExchange e, String token, String user, String origin, String host)
+      throws Exception {
     Handlers.websocket(
             (exchange, channel) -> {
-              channels.add(channel);
-              channel.addCloseTask(c -> channels.remove(c));
+              if (!reserveChannel(user, channel)) {
+                WebSockets.sendClose(1013, "连接达到上限", channel, null);
+                return;
+              }
               var listener =
                   new java.net.http.WebSocket.Listener() {
                     final StringBuilder message = new StringBuilder();

@@ -55,7 +55,7 @@ async function request(path: string, body?: unknown, signal?: AbortSignal) {
   return value;
 }
 const number = (v: unknown, d = 2) =>
-  typeof v === "number"
+  typeof v === "number" && Number.isFinite(v)
     ? v.toLocaleString("zh-CN", { maximumFractionDigits: d })
     : "—";
 const status = (s: string) =>
@@ -214,7 +214,7 @@ export default function ContestLab() {
       });
       if (response.status === 401) {
         window.dispatchEvent(new Event("quantos-session-expired"));
-        return;
+        return false;
       }
       const graph = await response.json();
       if (!response.ok || graph.errors)
@@ -223,15 +223,37 @@ export default function ContestLab() {
       setSummary(value);
       setConnectionError("");
       setModel((m) => m || value.active_model || value.models[0]?.id || "");
+      return true;
     } catch (e) {
       setConnectionError(String(e));
+      return false;
     }
   }, []);
   useEffect(() => {
     document.title = "MarketSentinel";
-    refresh();
-    const timer = setInterval(refresh, 3000);
-    return () => clearInterval(timer);
+    let active = true;
+    let pending = false;
+    let delay = 3000;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async (initial = false) => {
+      if (!active || pending || (!initial && document.hidden)) return;
+      pending = true;
+      const ok = await refresh();
+      pending = false;
+      delay = ok ? 3000 : Math.min(delay * 2, 30000);
+      if (active && !document.hidden) timer = setTimeout(poll, delay);
+    };
+    const visibility = () => {
+      clearTimeout(timer);
+      if (!document.hidden) void poll();
+    };
+    void poll(true);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", visibility);
+    };
   }, [refresh]);
   useEffect(() => {
     if (
@@ -304,7 +326,7 @@ export default function ContestLab() {
       setResultRevision((v) => v + 1);
     }
   };
-  const dataset = summary.datasets[0],
+  const dataset = summary.datasets.find((d: Data) => d.status === "ready"),
     active = summary.runs.find((r: Data) => r.id === run);
   const tasksRunning = summary.tasks.some((t: Data) =>
     ["queued", "running"].includes(t.status),
@@ -466,7 +488,9 @@ export default function ContestLab() {
             <ModelWorkbench
               call={request}
               models={summary.models}
-              refresh={refresh}
+              refresh={async () => {
+                await refresh();
+              }}
               role={session.role}
             />
           )}
@@ -1319,7 +1343,7 @@ export default function ContestLab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {selected.evidence.map((e: Data) => (
+                    {(Array.isArray(selected.evidence) ? selected.evidence : []).map((e: Data) => (
                       <tr key={e.event_id}>
                         <td>
                           {summary.series.find(

@@ -90,10 +90,12 @@ public class MarketFeatures {
     return windowKey(raw, false);
   }
 
-  static ObjectNode guardRecord(JsonNode event) {
+  static ObjectNode guardRecord(JsonNode event, boolean includeObservationDate) {
     ObjectNode out = JSON.createObjectNode();
     for (String key : List.of("event_id", "kind", "available_date"))
       if (event.has(key)) out.set(key, event.get(key));
+    if (includeObservationDate && event.has("observation_date"))
+      out.set("observation_date", event.get("observation_date"));
     return out;
   }
 
@@ -329,6 +331,10 @@ public class MarketFeatures {
         event.path("available_date").asText().compareTo(previous.path("available_date").asText());
     if (cmp < 0) return "late";
     if (cmp == 0) return "conflicting_revision";
+    if (previous.hasNonNull("observation_date") && event.hasNonNull("observation_date")
+        && event.path("observation_date").asText()
+            .compareTo(previous.path("observation_date").asText()) <= 0)
+      return "historical_revision_requires_new_run";
     return "accept";
   }
 
@@ -389,12 +395,6 @@ public class MarketFeatures {
         ctx.output(LATE, quarantine(raw, action));
         return;
       }
-      ObjectNode guard = guardRecord(event);
-      String encodedGuard = guard.toString();
-      last.update(encodedGuard);
-      // Flink state remains authoritative, including after Savepoint restore.
-      // The cache is indexed by its exact serialized value.
-      recentGuards.put(encodedGuard, guard);
       String kind = event.path("kind").asText();
       if (shardAssets && (kind.isEmpty() || kind.equals("observation"))) {
         String stored = assetHistory.value();
@@ -407,16 +407,25 @@ public class MarketFeatures {
         }
         recent = recent.append(day, event.path("value").asDouble());
         String encodedTail = recent.encode();
+        String feature = calculate(event, recent.values()).toString();
+        remember(event);
         assetHistory.update(encodedTail);
         recentTails.put(encodedTail, recent);
-        String feature = calculate(event, recent.values()).toString();
         // The outgoing KeyBy can reuse routing fields from the current event
         // before the shuffle. A different record reference is decoded normally.
         LAST_ROUTED.set(new RoutedObservation(feature, event));
         out.collect(feature);
         return;
       }
+      remember(event);
       out.collect(raw);
+    }
+
+    private void remember(JsonNode event) throws Exception {
+      ObjectNode guard = guardRecord(event, !shardAssets);
+      String encoded = guard.toString();
+      last.update(encoded);
+      recentGuards.put(encoded, guard);
     }
   }
 
@@ -516,6 +525,7 @@ public class MarketFeatures {
           String old = history.get(group.getKey());
           if (old != null) parse(old).forEach(observations::add);
           group.getValue().sort(Comparator.comparing(v -> v.path("observation_date").asText()));
+          boolean accepted = false;
           for (JsonNode event : group.getValue()) {
             if (!observations.isEmpty()) {
               JsonNode last = observations.get(observations.size() - 1);
@@ -532,12 +542,16 @@ public class MarketFeatures {
               }
             }
             observations.add(event);
+            accepted = true;
             if (observations.size() > 21) observations.remove(0);
           }
-          history.put(group.getKey(), rollingRecord(observations).toString());
-          features.add(calculate(observations));
+          if (accepted) {
+            history.put(group.getKey(), rollingRecord(observations).toString());
+            features.add(calculate(observations));
+          }
         }
       }
+      if (features.isEmpty()) return;
       ObjectNode result = JSON.createObjectNode();
       result.put("stream_run_id", run);
       result.put("day", day);

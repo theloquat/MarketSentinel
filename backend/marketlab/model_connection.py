@@ -1,7 +1,18 @@
 """Validation for the research planner connection configuration."""
 
 import ipaddress
+import socket
 from urllib.parse import urlsplit
+
+import httpx
+
+
+def permitted_address(address, loopback=False):
+    ip = ipaddress.ip_address(address)
+    if getattr(ip, "ipv4_mapped", None):
+        ip = ip.ipv4_mapped
+    return ip.is_loopback if loopback else ip.is_global and not ip.is_multicast
+
 
 def normalize(values: dict, require_model=False) -> dict:
     base = values.get("base_url", "https://api.openai.com/v1")
@@ -15,11 +26,14 @@ def normalize(values: dict, require_model=False) -> dict:
         raise ValueError("模型 API 地址无效") from None
     if not host or parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment or (port is not None and not 1 <= port <= 65535):
         raise ValueError("模型 API 地址不能包含认证信息、查询参数或片段")
-    loopback = host.lower() == "localhost"
     try:
-        loopback = loopback or ipaddress.ip_address(host).is_loopback
+        ip = ipaddress.ip_address(host)
     except ValueError:
-        pass
+        loopback = host.lower() == "localhost"
+    else:
+        loopback = ip.is_loopback
+        if not loopback and not permitted_address(ip):
+            raise ValueError("模型服务地址必须通过公网访问")
     if parsed.scheme != "https" and not (parsed.scheme == "http" and loopback):
         raise ValueError("模型服务需使用 HTTPS，或本机回环地址的 HTTP")
     if parsed.path.rstrip("/").endswith(("/chat/completions", "/responses")):
@@ -40,3 +54,26 @@ def normalize(values: dict, require_model=False) -> dict:
         raise ValueError("不支持的模型输出长度参数")
     return {"base_url": base, "model": model.strip(), "api_key": key,
             "max_calls_per_day": limit, "token_parameter": parameter}
+
+
+def model_destination(base_url):
+    """Resolve once and connect to an eligible IP while preserving TLS hostname checks."""
+    url = httpx.URL(base_url + "/chat/completions")
+    host = url.raw_host.decode("ascii")
+    try:
+        address = str(ipaddress.ip_address(host))
+        answers = [address]
+    except ValueError:
+        if host.lower() == "localhost":
+            answers = ["127.0.0.1"]
+        else:
+            answers = [
+                row[4][0]
+                for row in socket.getaddrinfo(
+                    host, url.port or 443, type=socket.SOCK_STREAM
+                )
+            ]
+    loopback = url.scheme == "http"
+    if not answers or any(not permitted_address(ip, loopback) for ip in answers):
+        raise ValueError("模型服务解析到不允许访问的地址")
+    return url.copy_with(host=answers[0]), url.netloc.decode("ascii"), host

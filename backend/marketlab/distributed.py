@@ -28,6 +28,7 @@ from minio import Minio
 
 from .contracts import canonical, identity, utcnow
 from .payloads import wire, wire_bytes, window_features
+from .stream_integrity import consume_partition, decode_message
 
 TOPICS = [
     "quantos.observations.v1",
@@ -152,6 +153,7 @@ def bootstrap():
             "CREATE TABLE IF NOT EXISTS stream_alerts(id VARCHAR(64) PRIMARY KEY,run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT,disposition VARCHAR(20) DEFAULT 'open',note TEXT)",
             "CREATE TABLE IF NOT EXISTS outbox(id VARCHAR(100) PRIMARY KEY,topic VARCHAR(80),payload LONGTEXT,sent BOOLEAN DEFAULT FALSE)",
             "CREATE TABLE IF NOT EXISTS worker_offsets(worker VARCHAR(40),partition_id INT,last_offset BIGINT,PRIMARY KEY(worker,partition_id))",
+            "CREATE TABLE IF NOT EXISTS replay_rejections(worker VARCHAR(40),partition_id INT,kafka_offset BIGINT,run_id VARCHAR(40),reason VARCHAR(300),payload_sample TEXT,PRIMARY KEY(worker,partition_id,kafka_offset))",
             "CREATE TABLE IF NOT EXISTS state_receipts(run_id VARCHAR(40),day VARCHAR(10),PRIMARY KEY(run_id,day))",
             "CREATE TABLE IF NOT EXISTS ch_outbox(id VARCHAR(100) PRIMARY KEY,table_name VARCHAR(20),payload LONGTEXT,sent BOOLEAN DEFAULT FALSE)",
             "CREATE TABLE IF NOT EXISTS worker_health(role VARCHAR(30) PRIMARY KEY,updated_at DATETIME(6))",
@@ -217,9 +219,9 @@ def start_stream(
     rate_per_second=0,
 ):
     from .features import CORE_NAMES
-    from .models import load
+    from .models import load_for_replay
 
-    card, artifact = load(lab, model_id)
+    card, artifact = load_for_replay(lab, model_id)
     if start > end:
         raise ValueError("start after end")
     if type(rate_per_second) is not int or not (
@@ -440,6 +442,8 @@ def _publish(lab, rid, max_records=None):
         row = cur.fetchone()
     if not row:
         raise ValueError("stream run not found")
+    if row["status"] == "failed_integrity":
+        raise ValueError("完整性失败的回放需要新建运行")
     spec = json.loads(row["payload"])
     paths = [lab.root / s["path"] for s in lab.series(spec["dataset_id"])
              if s["status"] == "ready"]
@@ -588,14 +592,19 @@ def _publish(lab, rid, max_records=None):
                     cur.execute(
                         "SELECT status FROM stream_runs WHERE id=%s FOR UPDATE", (rid,)
                     )
-                    requested = cur.fetchone()["status"] == "pause_requested"
+                    status = cur.fetchone()["status"]
+                    requested = status == "pause_requested"
+                    if status not in ("features_completed", "failed_integrity"):
+                        status = "paused" if requested else "publishing"
                     cur.execute(
                         "UPDATE stream_runs SET sent=%s,status=%s WHERE id=%s",
-                        (offset + 1, "paused" if requested else "publishing", rid),
+                        (offset + 1, status, rid),
                     )
                     c.commit()
                     if requested:
                         return {"id": rid, "status": "paused", "sent": offset + 1}
+                    if status == "failed_integrity":
+                        raise ValueError("完整性失败的回放需要新建运行")
         send_all_buffered()
         for future in pending:
             future.get(timeout=30)
@@ -607,8 +616,9 @@ def _publish(lab, rid, max_records=None):
         if stop < count:
             with mysql() as c, c.cursor() as cur:
                 cur.execute(
-                    "UPDATE stream_runs SET sent=%s,status=%s WHERE id=%s",
-                    (stop, "paused", rid),
+                    "UPDATE stream_runs SET sent=%s,status='paused' WHERE id=%s "
+                    "AND status NOT IN ('features_completed','failed_integrity')",
+                    (stop, rid),
                 )
                 c.commit()
             return {"id": rid, "status": "paused", "sent": stop}
@@ -637,7 +647,8 @@ def _publish(lab, rid, max_records=None):
     except BaseException as exc:
         with mysql() as c, c.cursor() as cur:
             cur.execute(
-                "UPDATE stream_runs SET status=%s,error=%s WHERE id=%s",
+                "UPDATE stream_runs SET status=%s,error=%s WHERE id=%s "
+                "AND status NOT IN ('features_completed','failed_integrity')",
                 ("publish_failed", str(exc), rid),
             )
             c.commit()
@@ -842,7 +853,7 @@ def consume(role, stop_event=None):
         group_id="quantos-" + role + "-v1",
         auto_offset_reset="none",
         enable_auto_commit=False,
-        value_deserializer=json.loads,
+        value_deserializer=decode_message,
         max_poll_records=poll_windows,
         max_partition_fetch_bytes=fetch_bytes,
         fetch_max_wait_ms=10,
@@ -902,6 +913,16 @@ def consume(role, stop_event=None):
             ready = [pool.submit(initialize_writer) for _ in range(writers)]
             for future in ready:
                 future.result()
+        from .batching import feature_messages, state_messages
+
+        def process(messages):
+            if role == "alerts":
+                state_messages(messages, role)
+            elif pool is None:
+                feature_messages(messages, role)
+            else:
+                parallel_feature_messages(messages, pool, writers, compress, direct_columnar)
+
         while not stop_event.is_set():
             batches = guarded_poll(consumer, guard)
             if time.monotonic() - heartbeat >= 5:
@@ -912,16 +933,10 @@ def consume(role, stop_event=None):
                     )
                     c.commit()
                 heartbeat = time.monotonic()
-            from .batching import feature_messages, state_messages
-
             for _, messages in batches.items():
-                if role == "features":
-                    if pool:
-                        parallel_feature_messages(messages, pool, writers, compress, direct_columnar)
-                    else:
-                        feature_messages(messages, role)
-                else:
-                    state_messages(messages, role)
+                consume_partition(
+                    messages, role, process, lambda message, error: reject_message(role, message, error)
+                )
                 if messages:
                     wake.set()
                     broker_dirty = True
@@ -953,6 +968,29 @@ def record_offset(cur, receipt):
             "INSERT INTO worker_offsets VALUES(%s,%s,%s) ON DUPLICATE KEY UPDATE last_offset=GREATEST(last_offset,VALUES(last_offset))",
             receipt,
         )
+
+
+def reject_message(role, message, error):
+    value = message.value
+    sample = value if isinstance(value, bytes) else json.dumps(value)
+    rid = value.get("stream_run_id", value.get("run_id")) if isinstance(value, dict) else None
+    if not isinstance(rid, str) or not 1 <= len(rid) <= 40:
+        rid = None
+    reason = error.reason[:300]
+    receipt = role, message.partition, message.offset
+    with mysql() as connection, connection.cursor() as cur:
+        if rid:
+            cur.execute(
+                "UPDATE stream_runs SET status='failed_integrity',error=%s "
+                "WHERE id=%s AND status<>'failed_integrity'",
+                (reason, rid),
+            )
+        cur.execute(
+            "INSERT IGNORE INTO replay_rejections VALUES(%s,%s,%s,%s,%s,%s)",
+            (*receipt, rid, reason, sample[:4096].decode("utf-8", errors="replace")),
+        )
+        record_offset(cur, receipt)
+        connection.commit()
 
 
 def handle_features(batch, receipt=None):

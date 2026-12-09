@@ -59,7 +59,11 @@ def fit_candidate(
         weights = estimator.startprob_
         trans = estimator.transmat_
         fit_status = {
-            "converged": bool(estimator.monitor_.converged),
+            "converged": bool(
+                len(estimator.monitor_.history) >= 2
+                and -1e-6 <= estimator.monitor_.history[-1] - estimator.monitor_.history[-2]
+                < estimator.monitor_.tol
+            ),
             "iterations": estimator.monitor_.iter,
             "train_log_likelihood": float(estimator.score(working)),
         }
@@ -213,6 +217,9 @@ def filtered_inference(artifact, values, previous=None):
 
 
 def score_frame(artifact, frame, columns):
+    from .models import validate_features
+
+    validate_features(artifact, columns)
     previous = None
     results = []
     # pandas attrs hold the evidence graph; never copy it once per row.

@@ -29,6 +29,7 @@ x-app: &app
   restart: unless-stopped
 services:
   mysql:
+    restart: unless-stopped
     logging: *logging
     image: mysql:8.0.45@sha256:4af1f8815716546f5b12410f7621f37f93db8dd11a184706ef59111930b8c2ff
     environment:
@@ -45,9 +46,11 @@ services:
       interval: 10s
       retries: 30
   redis:
+    restart: unless-stopped
     logging: *logging
     image: redis:7.4.2-alpine@sha256:02419de7eddf55aa5bcf49efb74e88fa8d931b4d77c07eff8a6b2144472b6952
-    command: [redis-server, --maxmemory, 96mb, --maxmemory-policy, noeviction]
+    command: [redis-server, --maxmemory, 96mb, --maxmemory-policy, noeviction, --appendonly, "yes", --appendfsync, everysec]
+    volumes: [redis_data:/data]
     ports: ["127.0.0.1:16379:6379"]
     mem_limit: 160m
     healthcheck:
@@ -55,6 +58,7 @@ services:
       interval: 5s
       retries: 10
   kafka:
+    restart: unless-stopped
     logging: *logging
     image: apache/kafka:4.1.2@sha256:5cc2a2fd93fa2687b44015eee04fb2c3edd9e526bd64bf8bec5ff1e268772e0e
     environment:
@@ -81,6 +85,7 @@ services:
       interval: 15s
       retries: 20
   clickhouse:
+    restart: unless-stopped
     logging: *logging
     image: clickhouse/clickhouse-server:25.8.12-alpine@sha256:748db0f759216ac0dce8784f22fcfba1284c70874ebcc922a27998cb4e3de347
     environment:
@@ -99,6 +104,7 @@ services:
       interval: 10s
       retries: 20
   minio:
+    restart: unless-stopped
     logging: *logging
     image: quantos-minio:2025-10-15-source
     build:
@@ -218,6 +224,7 @@ services:
     mem_limit: 450m
 volumes:
   mysql_data:
+  redis_data:
   kafka_data:
   clickhouse_data:
   minio_data:

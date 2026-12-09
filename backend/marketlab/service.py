@@ -61,12 +61,9 @@ def create_service(role):
     @app.middleware("http")
     async def auth(request, call_next):
         if request.url.path != "/health":
-            import hmac
+            from .security import internal_gateway
 
-            if not hmac.compare_digest(
-                request.headers.get("x-internal-token", ""),
-                os.environ.get("CONTEST_INTERNAL_TOKEN", "not-configured"),
-            ):
+            if not internal_gateway(request):
                 return JSONResponse({"detail": "internal gateway required"}, 403)
             try:
                 require_role(request, "viewer")
