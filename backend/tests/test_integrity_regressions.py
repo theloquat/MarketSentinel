@@ -11,7 +11,6 @@ from fastapi.testclient import TestClient
 from marketlab.api import create_app
 from marketlab.contracts import canonical
 from marketlab.ingest import import_archive
-from marketlab.model_connection import model_destination, normalize
 from marketlab.modeling import filtered_inference
 from marketlab.models import validate_features
 from marketlab.research import ablation_partitions, create, execute
@@ -120,22 +119,3 @@ def test_frozen_feature_contract_and_cross_language_scores():
             actual = filtered_inference(artifact, step["values"], step["previous"])
             assert actual["state"] == step["expected"]["state"]
             assert actual["probabilities"] == pytest.approx(step["expected"]["probabilities"], abs=1e-12)
-
-
-def test_model_destination_validates_and_pins_dns(monkeypatch):
-    with pytest.raises(ValueError):
-        normalize({"base_url": "https://10.0.0.1/v1"})
-    monkeypatch.setattr(
-        "marketlab.model_connection.socket.getaddrinfo",
-        lambda *args, **kwargs: [(None, None, None, "", ("93.184.216.34", 443))],
-    )
-    target, authority, tls_host = model_destination("https://model.example:8443/v1")
-    assert target.host == "93.184.216.34"
-    assert authority == "model.example:8443"
-    assert tls_host == "model.example"
-    monkeypatch.setattr(
-        "marketlab.model_connection.socket.getaddrinfo",
-        lambda *args, **kwargs: [(None, None, None, "", ("127.0.0.1", 443))],
-    )
-    with pytest.raises(ValueError, match="不允许"):
-        model_destination("https://model.example/v1")

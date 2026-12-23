@@ -44,9 +44,6 @@ def create_app(lab=None):
     lab = lab or Lab()
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="market-lab")
     slots = threading.BoundedSemaphore(8)
-    from .agent import initialize as initialize_agent
-
-    initialize_agent(lab)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -132,7 +129,6 @@ def create_app(lab=None):
             "status": "ok",
             "mode": "contest-lab",
             "version": "0.1.0",
-            "llm_calls": lab.rows("SELECT COUNT(*) n FROM agent_calls")[0]["n"],
         }
 
     @app.get("/api/lab/summary")
@@ -159,6 +155,7 @@ def create_app(lab=None):
                         "id",
                         "dataset_id",
                         "train_end",
+                        "history_start",
                         "train_start",
                         "train_rows",
                         "method",
@@ -195,8 +192,6 @@ def create_app(lab=None):
                             "error",
                             "model_id",
                             "research_id",
-                            "call_id",
-                            "usage",
                             "status",
                             "method",
                         }
@@ -207,7 +202,6 @@ def create_app(lab=None):
                 )
             ],
             "clock": "历史回放，日期+2自然日UTC为重建假设",
-            "llm_calls": lab.rows("SELECT COUNT(*) n FROM agent_calls")[0]["n"],
             "server_time": utcnow(),
             "deployment": (
                 "distributed"
@@ -223,13 +217,34 @@ def create_app(lab=None):
             raise HTTPException(404, "任务不存在")
         return {**rows[0], "detail": json.loads(rows[0]["detail"])}
 
-    @app.post("/api/lab/import", status_code=202)
-    def ingest():
+    def official_archive():
         input_dir = Path("/input") if Path("/input").exists() else ROOT / "data"
         archives = list(input_dir.glob("*.zip"))
         if len(archives) != 1:
             raise ValueError("data目录应存在唯一官方ZIP；不支持任意服务器文件路径")
-        return task("official_import", lambda: import_archive(lab, archives[0]))
+        return archives[0]
+
+    @app.post("/api/lab/import", status_code=202)
+    def ingest():
+        archive = official_archive()
+        return task("official_import", lambda: import_archive(lab, archive))
+
+    @app.post("/api/lab/prepare", status_code=202)
+    def prepare():
+        archive = official_archive()
+
+        def initialize():
+            dataset = import_archive(lab, archive)
+            card = fit_candidate(
+                lab, dataset["id"], reduction="grouped", since="2006-01-01"
+            )
+            if not card["converged"]:
+                raise ValueError(
+                    "分组模型未收敛，请在模型与特征中检查数据覆盖并选择其他模型"
+                )
+            return {"dataset_id": dataset["id"], "model_id": card["id"]}
+
+        return task("prepare", initialize)
 
     @app.post("/api/lab/train", status_code=202)
     def training(body: TrainRequest):
@@ -239,7 +254,9 @@ def create_app(lab=None):
         ds = lab.dataset()["id"]
         return task(
             "train_gmm",
-            lambda: fit_candidate(lab, ds, body.train_end, method="gmm", reduction="none"),
+            lambda: fit_candidate(
+                lab, ds, body.train_end, method="gmm", reduction="none"
+            ),
         )
 
     @app.get("/api/lab/series/{sid}/observations")
@@ -499,6 +516,10 @@ def create_app(lab=None):
     from .release_api import install
 
     install(app, lab, summary, task)
+    from .desk import install as market_routes
+
+    market_routes(app, lab, task)
+
     from fastapi.openapi.docs import get_swagger_ui_html
 
     if (dist / "vendor").exists():

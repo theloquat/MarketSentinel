@@ -101,8 +101,10 @@ def isolated_project(folder, tag):
     ports = folder / "ports.yml"
     ports.write_text(
         "services:\n"
-        + "".join(f"  {name}:\n    ports: !override []\n" for name in
-                  ("mysql", "redis", "kafka", "clickhouse", "minio", "jobmanager"))
+        + "".join(
+            f"  {name}:\n    ports: !override []\n"
+            for name in ("mysql", "redis", "kafka", "clickhouse", "minio", "jobmanager")
+        )
         + f"  gateway:\n    ports: !override ['127.0.0.1:{port}:8080']\n"
     )
     project = "quantos-clean-" + tag
@@ -117,7 +119,8 @@ def isolated_project(folder, tag):
         str(ROOT / "docker-compose.yml"),
         "-f",
         str(override),
-        "-f", str(ports),
+        "-f",
+        str(ports),
     ]
     return project, compose, base_url, workspace
 
@@ -173,11 +176,7 @@ def main():
             summary = client.get("/api/lab/summary")
             summary.raise_for_status()
             summary = summary.json()
-            checks["starts_empty"] = (
-                not summary["datasets"]
-                and not summary["models"]
-                and summary["llm_calls"] == 0
-            )
+            checks["starts_empty"] = not summary["datasets"] and not summary["models"]
             manifest = wait_task(client, client.post("/api/lab/import"), timeout=1200)
             checks["official_asset_count"] = manifest["series_count"] == 39
             checks["official_observation_count"] = (
@@ -190,10 +189,21 @@ def main():
                     json={
                         "method": "hmm",
                         "components": 3,
-                        "reduction": "pca95",
+                        "reduction": "grouped",
+                        "history_start": "2006-01-01",
                         "train_end": "2022-12-31",
                     },
                 ),
+            )
+            desk = client.get(
+                "/api/lab/market/" + model["id"], params={"day": "2025-04-06"}
+            )
+            desk.raise_for_status()
+            snapshot = desk.json()
+            checks["market_snapshot"] = (
+                snapshot["day"] == "2025-04-06"
+                and len(snapshot["quotes"]) == 8
+                and snapshot["model"] == model["id"]
             )
             spec = {
                 "model_id": model["id"],
@@ -262,9 +272,7 @@ def main():
             result = wait_task(
                 client, client.post("/api/lab/research/" + research_id + "/execute")
             )
-            checks["research_tool_executes"] = (
-                result["tool"] == "quality_audit" and result["llm_calls"] == 0
-            )
+            checks["research_tool_executes"] = result["tool"] == "quality_audit"
             report.update(
                 dataset_id=manifest["id"],
                 model_id=model["id"],
@@ -272,9 +280,6 @@ def main():
                 reference_id=reference,
                 snapshots=len(left),
                 max_probability_error=difference,
-            )
-            checks["no_llm_config_inherited"] = (
-                client.get("/api/lab/admin/llm").json()["configured"] is False
             )
         # Read all real stores from inside this isolated network, never the original.
         diagnostic = """import json,time
@@ -309,17 +314,27 @@ print(json.dumps({'pending':pending,'counts':counts}))"""
         report["error"] = type(exc).__name__ + ": " + str(exc)[:1000]
     finally:
         try:
-            run(compose + ["down", "--volumes", "--timeout", "15"], folder / "fresh-stop.log")
+            run(
+                compose + ["down", "--volumes", "--timeout", "15"],
+                folder / "fresh-stop.log",
+            )
             checks["temporary_containers_and_volumes_removed"] = True
         except Exception as exc:
             report["cleanup_error"] = type(exc).__name__ + ": " + str(exc)[:500]
         if "error" not in report and "cleanup_error" not in report:
             import shutil
+
             shutil.rmtree(folder)
-        report["passed"] = "error" not in report and "cleanup_error" not in report and all(checks.values())
+        report["passed"] = (
+            "error" not in report
+            and "cleanup_error" not in report
+            and all(checks.values())
+        )
         report["finished_at"] = time.time()
-        destination = ROOT / "docs/contest" / (
-            "clean-start-" + time.strftime("%Y%m%d") + "-" + tag + ".json"
+        destination = (
+            ROOT
+            / "docs/contest"
+            / ("clean-start-" + time.strftime("%Y%m%d") + "-" + tag + ".json")
         )
         destination.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)

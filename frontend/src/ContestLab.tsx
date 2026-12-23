@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   Activity,
   Database,
@@ -8,19 +15,15 @@ import {
   ShieldCheck,
   AlertTriangle,
   ChevronRight,
-  Layers3,
+  Globe2,
+  FlaskConical,
+  ServerCog,
+  Telescope,
+  ChartCandlestick,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ReferenceLine,
-} from "recharts";
 import "./contest.css";
+import MarketDesk, { Validation } from "./MarketDesk";
+import "./sentinel.css";
 import { useContestEvents } from "./useContestEvents";
 import { useContestSession } from "./ContestSession";
 import {
@@ -31,6 +34,8 @@ import {
 } from "./ContestRelease";
 
 type Data = Record<string, any>;
+const ReplayChart = lazy(() => import("./ReplayChart"));
+
 async function request(path: string, body?: unknown, signal?: AbortSignal) {
   const r = await fetch(
     "/api/lab" + path,
@@ -81,6 +86,8 @@ const status = (s: string) =>
   })[s] || s;
 export default function ContestLab() {
   const session = useContestSession();
+  const [caseDay, openCase] = useState("");
+  const [deskReady, setDeskReady] = useState(false);
   const [connectionError, setConnectionError] = useState("");
   const [summary, setSummary] = useState<Data>({
     datasets: [],
@@ -196,6 +203,7 @@ export default function ContestLab() {
   useEffect(() => {
     if (
       summary.server_time &&
+      (deskReady || !summary.models.length) &&
       typeof performance.mark === "function" &&
       !performance.getEntriesByName("quantos-lab-data-ready").length
     ) {
@@ -204,7 +212,7 @@ export default function ContestLab() {
         .getEntriesByName("quantos-lab-data-ready")[0]
         .startTime.toFixed(3);
     }
-  }, [summary.server_time]);
+  }, [summary.server_time, summary.models.length, deskReady]);
   const refresh = useCallback(async () => {
     try {
       const response = await fetch("/graphql", {
@@ -222,7 +230,16 @@ export default function ContestLab() {
       const value = graph.data.dashboard;
       setSummary(value);
       setConnectionError("");
-      setModel((m) => m || value.active_model || value.models[0]?.id || "");
+      setModel(
+        (m) =>
+          m ||
+          value.active_model ||
+          value.models.find(
+            (x: Data) => x.method === "hmm" && x.converged !== false,
+          )?.id ||
+          value.models[0]?.id ||
+          "",
+      );
       return true;
     } catch (e) {
       setConnectionError(String(e));
@@ -373,24 +390,32 @@ export default function ContestLab() {
     <div className="lab-shell">
       <aside className="lab-sidebar">
         <a href="/lab" className="lab-brand">
-          <Layers3 />
+          <span className="brand-icon">
+            <ChartCandlestick size={21} />
+          </span>
           <div>MarketSentinel</div>
         </a>
-        <p className="lab-subtitle">多资产市场状态监控与预警</p>
+        <p className="lab-subtitle">MARKET INTELLIGENCE</p>
         <nav>
           {[
             ["overview", "市场全景", Activity],
+            ["macro", "宏观环境", Globe2],
             ["replay", "历史回放", Play],
             ["data", "数据与质量", Database],
             ["evidence", "文本证据", Search],
-            ["models", "模型与特征", Activity],
-            ["research", "研究与案例", Search],
-            ["ops", "运行监控", Database],
+            ["models", "模型与特征", FlaskConical],
+            ["research", "研究与案例", Telescope],
+            ["ops", "运行监控", ServerCog],
           ].map(([id, name, Icon]: any) => (
             <button
               key={id}
+              aria-current={page === id ? "page" : undefined}
               className={page === id ? "active" : ""}
-              onClick={() => setPage(id)}
+              onClick={() => {
+                if (page !== "macro" && page !== "overview") openCase("");
+                setPage(id);
+                document.documentElement.scrollTop = 0;
+              }}
             >
               <Icon size={20} />
               {name}
@@ -438,23 +463,22 @@ export default function ContestLab() {
         <div className="lab-content">
           <div className="lab-heading">
             <div>
-              <p className="lab-eyebrow">MULTI-ASSET RESEARCH</p>
               <h1>
                 {
                   (
                     {
-                      overview: "看清市场状态，追溯每个结论",
-                      replay: "让历史按你的节奏重现",
-                      data: "研究从可信的数据开始",
-                      evidence: "回到原始材料，核对判断",
-                      models: "比较模型，检查每一项特征",
-                      research: "把假设变成可复现的研究",
-                      ops: "观察系统运行与恢复证据",
+                      overview: "市场全景",
+                      macro: "宏观环境",
+                      replay: "历史回放",
+                      data: "数据与质量",
+                      evidence: "文本证据",
+                      models: "模型与特征",
+                      research: "研究与案例",
+                      ops: "运行监控",
                     } as Data
                   )[page]
                 }
               </h1>
-              <p>行情与收益率 → 因果特征 → 冻结模型 → 可配置预警 → 原始证据</p>
             </div>
             <button
               onClick={() => {
@@ -473,17 +497,63 @@ export default function ContestLab() {
               {error || connectionError}
             </div>
           )}
-          <div className="lab-notice">
-            <AlertTriangle size={20} />
-            <div>
-              <strong>这是历史回放，不是当前市场行情</strong>
-              <p>
-                官方资产观测截至
-                2026-04-30。日期缺少精确发布时间时，采用“日期后第2个自然日 UTC
-                可用”的公开假设；此假设不构成历史可得性认证。
-              </p>
+          {(page === "overview" || page === "macro") &&
+            summary.models.length > 0 && (
+              <MarketDesk
+                initialDay={caseDay}
+                revision={resultRevision}
+                ready={setDeskReady}
+                call={request}
+                models={summary.models}
+                model={model}
+                setModel={setModel}
+                page={page}
+                go={setPage}
+                role={session.role}
+                refresh={refresh}
+                tasks={summary.tasks}
+              />
+            )}
+          {page === "models" && (
+            <Validation
+              inspect={(day) => {
+                const candidate = summary.models.find(
+                  (x: Data) =>
+                    x.dataset_id === dataset?.id &&
+                    x.converged !== false &&
+                    (x.history_start || "2020-01-01") <= day,
+                );
+                if (!candidate) {
+                  setError(
+                    "当前模型的历史起点晚于所选日期，请训练覆盖该日期的模型",
+                  );
+                  return;
+                }
+                setModel(candidate.id);
+                openCase(day);
+                setPage("overview");
+                document.documentElement.scrollTop = 0;
+              }}
+              call={request}
+              ds={dataset?.id}
+              role={session.role}
+              refresh={refresh}
+              tasks={summary.tasks}
+            />
+          )}
+          {page === "replay" && (
+            <div className="lab-notice">
+              <AlertTriangle size={20} />
+              <div>
+                <strong>这是历史回放，不是当前市场行情</strong>
+                <p>
+                  官方资产观测截至
+                  2026-04-30。日期缺少精确发布时间时，采用“日期后第2个自然日 UTC
+                  可用”的公开假设；此假设不构成历史可得性认证。
+                </p>
+              </div>
             </div>
-          </div>
+          )}
           {page === "models" && (
             <ModelWorkbench
               call={request}
@@ -502,8 +572,21 @@ export default function ContestLab() {
             />
           )}
           {page === "ops" && <OperationsWorkbench call={request} />}
+          {page === "macro" && !summary.models.length && (
+            <div className="ms-card">请先在市场全景完成数据导入与训练。</div>
+          )}
           {page === "overview" && (
-            <>
+            <details
+              className="setup"
+              open={!summary.models.length || tasksRunning}
+            >
+              <summary>
+                数据接入与训练 ·{" "}
+                {dataset
+                  ? number(dataset.series_count, 0) + " 项资产"
+                  : "初始化"}{" "}
+                · {summary.models.length} 个模型
+              </summary>
               <div className="lab-stats">
                 {[
                   [
@@ -536,14 +619,27 @@ export default function ContestLab() {
               </div>
               <section className="lab-panel">
                 <div className="lab-panel-title">
-                  <h2>开始一次市场研究</h2>
-                  <span>三个连续步骤</span>
+                  <h2>准备市场工作区</h2>
+                  {!summary.models.length && session.role !== "viewer" && (
+                    <button
+                      className="lab-button"
+                      disabled={!!busy || tasksRunning}
+                      onClick={() =>
+                        act("import", () => request("/prepare", {}))
+                      }
+                    >
+                      {tasksRunning ? "后台任务执行中…" : "一键导入并训练"}
+                    </button>
+                  )}
                 </div>
                 <div className="lab-start-grid">
                   <div>
                     <b>01</b>
                     <h3>检查数据底座</h3>
-                    <p>查看覆盖、缺口、单位和来源。未知内容保留未知。</p>
+                    <p>
+                      一键准备使用官方 ZIP，训练区间为 2006 至 2022
+                      年。也可分步导入和自选截止日。
+                    </p>
                     <button
                       disabled={!!busy || tasksRunning}
                       className="lab-button secondary"
@@ -558,7 +654,7 @@ export default function ContestLab() {
                     <b>02</b>
                     <h3>建立冻结基线</h3>
                     <p>
-                      固定8个核心资产、16项特征。训练期之后的数据不参与拟合。
+                      8 项核心资产，16 项特征。合并美股共同信号，比较 5 组初值。
                     </p>
                     <label>
                       训练截止日期
@@ -578,11 +674,16 @@ export default function ContestLab() {
                       className="lab-button secondary"
                       onClick={() =>
                         act("train", () =>
-                          request("/train", { train_end: trainEnd }),
+                          request("/models", {
+                            method: "hmm",
+                            reduction: "grouped",
+                            history_start: "2006-01-01",
+                            train_end: trainEnd,
+                          }),
                         )
                       }
                     >
-                      训练并归档 GMM
+                      训练分组 HMM
                     </button>
                   </div>
                   <div>
@@ -599,7 +700,7 @@ export default function ContestLab() {
                 </div>
               </section>
               <section className="lab-panel">
-                <h2>后台工作记录</h2>
+                <h2>运行记录</h2>
                 {summary.tasks.length ? (
                   <div className="lab-table">
                     <table>
@@ -617,7 +718,10 @@ export default function ContestLab() {
                             <td>
                               {(
                                 {
+                                  prepare: "导入与训练",
                                   official_import: "官方数据导入",
+                                  walk_forward: "年度滚动检验",
+                                  train_hmm: "状态模型训练",
                                   train_gmm: "冻结模型训练",
                                   replay: "推进历史回放",
                                   distributed_replay: "真实分布式回放",
@@ -638,13 +742,13 @@ export default function ContestLab() {
                   </p>
                 )}
               </section>
-            </>
+            </details>
           )}
           {page === "replay" && (
             <>
               <section className="lab-panel">
                 <h2>配置与运行</h2>
-                <div className="lab-form">
+                <div className="lab-form replay-settings">
                   <label>
                     冻结模型
                     <select
@@ -653,8 +757,13 @@ export default function ContestLab() {
                     >
                       <option value="">请选择模型</option>
                       {summary.models.map((m: Data) => (
-                        <option key={m.id} value={m.id}>
-                          {m.id.slice(0, 8)} · 训练截止 {m.train_end}
+                        <option
+                          key={m.id}
+                          value={m.id}
+                          disabled={m.converged === false}
+                        >
+                          {m.method === "hmm" ? "HMM" : "GMM"} ·{" "}
+                          {m.id.slice(0, 6)} · {m.train_end}
                         </option>
                       ))}
                     </select>
@@ -866,29 +975,9 @@ export default function ContestLab() {
                   <p className="lab-muted">
                     状态概率描述模型分类把握，不表示未来涨跌概率。预警效果尚需独立评估。
                   </p>
-                  <ResponsiveContainer width="100%" height={290}>
-                    <LineChart data={chartRows}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e4e8ee" />
-                      <XAxis dataKey="day" minTickGap={80} />
-                      <YAxis
-                        domain={[0, 1]}
-                        tickFormatter={(v) => `${v * 100}%`}
-                      />
-                      <Tooltip />
-                      <ReferenceLine
-                        y={threshold}
-                        stroke="#d18c4c"
-                        strokeDasharray="4 4"
-                      />
-                      <Line
-                        dataKey="high_pressure_probability"
-                        name="高压力状态概率"
-                        connectNulls={false}
-                        stroke="#5d63bb"
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
+                  <Suspense fallback={<p>正在加载回放曲线…</p>}>
+                    <ReplayChart chartRows={chartRows} threshold={threshold} />
+                  </Suspense>
                   <div className="lab-state-strip">
                     {results.items.slice(-120).map((r: Data) => (
                       <button
@@ -1343,7 +1432,10 @@ export default function ContestLab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(Array.isArray(selected.evidence) ? selected.evidence : []).map((e: Data) => (
+                    {(Array.isArray(selected.evidence)
+                      ? selected.evidence
+                      : []
+                    ).map((e: Data) => (
                       <tr key={e.event_id}>
                         <td>
                           {summary.series.find(

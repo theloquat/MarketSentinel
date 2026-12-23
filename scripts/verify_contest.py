@@ -1,4 +1,4 @@
-"""Read-only batch/stream reconciliation, plus evidence checks; never uses LLMs."""
+"""Read-only batch/stream reconciliation, plus evidence checks."""
 
 from __future__ import annotations
 import argparse
@@ -135,7 +135,6 @@ def main():
         "max_probability_error": prob_error,
         "clickhouse_final_counts": counts,
         "performance_targets": "not measured; these are correctness checks, not throughput claims",
-        "llm_calls": 0,
     }
     out = a.output or lab.root / "reports" / "batch-stream-verification.json"
     out.parent.mkdir(parents=True, exist_ok=True)

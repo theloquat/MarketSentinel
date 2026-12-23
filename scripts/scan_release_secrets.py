@@ -30,10 +30,12 @@ def main():
     for root in [ROOT / ".quantos-contest/access"]:
         if not root.exists():
             continue
-        for path in root.rglob("*llm*.json"):
+        for path in root.rglob("*.json"):
             try:
                 config = json.loads(path.read_text())
             except (ValueError, OSError):
+                continue
+            if not isinstance(config, dict):
                 continue
             for key in ["api_key", "secret", "token"]:
                 value = config.get(key)

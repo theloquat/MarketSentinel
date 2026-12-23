@@ -10,7 +10,12 @@ from .models import infer, load, load_for_replay, validate_features
 
 def create_run(lab, request: ReplayRequest):
     card, artifact = load_for_replay(lab, request.model_id)
-    frame, columns, _ = panel(lab, card["dataset_id"])
+    frame, columns, _ = panel(
+        lab,
+        card["dataset_id"],
+        since=artifact.get("history_start", "2020-01-01"),
+        evidence_rows=False,
+    )
     validate_features(artifact, columns)
     frame = frame[
         (frame.day >= request.start.isoformat())
@@ -38,9 +43,11 @@ def advance(lab, run_id, steps=1):
         raise ValueError("回放不存在")
     spec = json.loads(run[0]["spec"])
     card, artifact = load(lab, spec["model_id"])
-    frame, columns, _ = panel(lab, spec["dataset_id"])
+    frame, columns, _ = panel(
+        lab, spec["dataset_id"], since=artifact.get("history_start", "2020-01-01")
+    )
     validate_features(artifact, columns)
-    evidence = frame.attrs["evidence"]
+    evidence = frame.attrs.pop("evidence")
     scored = None
     if artifact.get("method") == "hmm":
         from .modeling import score_frame

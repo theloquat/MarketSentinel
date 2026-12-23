@@ -139,37 +139,25 @@ def producer(linger_ms=10, *, compression="gzip"):
 
 
 def bootstrap():
-    retention_bytes = int(os.getenv("CONTEST_KAFKA_RETENTION_BYTES", str(512 * 1024**2)))
+    retention_bytes = int(
+        os.getenv("CONTEST_KAFKA_RETENTION_BYTES", str(512 * 1024**2))
+    )
     if not 512 * 1024**2 <= retention_bytes <= 32 * 1024**3:
         raise ValueError("Kafka topic retention must be 512 MiB–32 GiB per partition")
     with mysql() as c, c.cursor() as cur:
-        for ddl in [
-            "CREATE TABLE IF NOT EXISTS lab_meta(id VARCHAR(80) PRIMARY KEY, payload LONGTEXT NOT NULL)",
-            "CREATE TABLE IF NOT EXISTS stream_runs(id VARCHAR(40) PRIMARY KEY,payload LONGTEXT NOT NULL,status VARCHAR(30),sent BIGINT DEFAULT 0,processed BIGINT DEFAULT 0,error TEXT)",
-            "CREATE TABLE IF NOT EXISTS day_features(run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT NOT NULL,PRIMARY KEY(run_id,day))",
-            "CREATE TABLE IF NOT EXISTS feature_window_receipts(run_id VARCHAR(40),day VARCHAR(10),observations INT NOT NULL,PRIMARY KEY(run_id,day))",
-            "CREATE TABLE IF NOT EXISTS replay_shards(run_id VARCHAR(40),shard INT,sent BIGINT NOT NULL,PRIMARY KEY(run_id,shard))",
-            "CREATE TABLE IF NOT EXISTS stream_results(run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT NOT NULL,PRIMARY KEY(run_id,day))",
-            "CREATE TABLE IF NOT EXISTS stream_alerts(id VARCHAR(64) PRIMARY KEY,run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT,disposition VARCHAR(20) DEFAULT 'open',note TEXT)",
-            "CREATE TABLE IF NOT EXISTS outbox(id VARCHAR(100) PRIMARY KEY,topic VARCHAR(80),payload LONGTEXT,sent BOOLEAN DEFAULT FALSE)",
-            "CREATE TABLE IF NOT EXISTS worker_offsets(worker VARCHAR(40),partition_id INT,last_offset BIGINT,PRIMARY KEY(worker,partition_id))",
-            "CREATE TABLE IF NOT EXISTS replay_rejections(worker VARCHAR(40),partition_id INT,kafka_offset BIGINT,run_id VARCHAR(40),reason VARCHAR(300),payload_sample TEXT,PRIMARY KEY(worker,partition_id,kafka_offset))",
-            "CREATE TABLE IF NOT EXISTS state_receipts(run_id VARCHAR(40),day VARCHAR(10),PRIMARY KEY(run_id,day))",
-            "CREATE TABLE IF NOT EXISTS ch_outbox(id VARCHAR(100) PRIMARY KEY,table_name VARCHAR(20),payload LONGTEXT,sent BOOLEAN DEFAULT FALSE)",
-            "CREATE TABLE IF NOT EXISTS worker_health(role VARCHAR(30) PRIMARY KEY,updated_at DATETIME(6))",
-            "CREATE TABLE IF NOT EXISTS filter_states(run_id VARCHAR(40),day VARCHAR(10),payload TEXT,PRIMARY KEY(run_id,day))",
-        ]:
-            cur.execute(ddl)
+        from pathlib import Path
+
+        sql = Path(__file__).parent / "sql"
+        for ddl in (sql / "mysql.sql").read_text().strip().rstrip(";").split(";"):
+            cur.execute(ddl.strip())
         for table in ("outbox", "ch_outbox"):
             cur.execute(f"SHOW INDEX FROM {table} WHERE Key_name='pending_delivery'")
             if not cur.fetchone():
                 cur.execute(f"CREATE INDEX pending_delivery ON {table}(sent,id)")
         c.commit()
     ch("CREATE DATABASE IF NOT EXISTS quantos", database="default")
-    for table in ["observations", "features", "states", "alerts"]:
-        ch(
-            f"CREATE TABLE IF NOT EXISTS {table} (id String, run_id String, day Date, payload String) ENGINE=ReplacingMergeTree PARTITION BY toYYYYMM(day) ORDER BY (run_id,day,id)"
-        )
+    for ddl in (sql / "clickhouse.sql").read_text().splitlines():
+        ch(ddl.rstrip(";"))
     client = s3()
     if not client.bucket_exists("quantos"):
         client.make_bucket("quantos")
@@ -182,7 +170,9 @@ def bootstrap():
                 [
                     NewTopic(
                         topic,
-                        num_partitions=observation_partitions() if topic == TOPICS[0] else 1,
+                        num_partitions=observation_partitions()
+                        if topic == TOPICS[0]
+                        else 1,
                         replication_factor=1,
                         topic_configs={
                             "retention.ms": "604800000",
@@ -193,8 +183,13 @@ def bootstrap():
             )
         except TopicAlreadyExistsError:
             if topic == TOPICS[0] and observation_partitions() > 1:
-                if len(admin.describe_topics([topic])[0]["partitions"]) != observation_partitions():
-                    raise RuntimeError("Sharded replay requires a fresh observation topic")
+                if (
+                    len(admin.describe_topics([topic])[0]["partitions"])
+                    != observation_partitions()
+                ):
+                    raise RuntimeError(
+                        "Sharded replay requires a fresh observation topic"
+                    )
     admin.close()
     print("bootstrap ready", flush=True)
 
@@ -353,9 +348,14 @@ def replay_blocks(paths, end, *, block_rows=None, arrow=False):
         import pyarrow.compute as pc
         import pyarrow.parquet as parquet
 
-        filters = [("available_date", ">=", "2019-10-01"), ("available_date", "<=", end)]
+        filters = [
+            ("available_date", ">=", "2019-10-01"),
+            ("available_date", "<=", end),
+        ]
         for path in paths:
-            available = parquet.read_table(path, columns=["available_date"], filters=filters)
+            available = parquet.read_table(
+                path, columns=["available_date"], filters=filters
+            )
             frequency = pc.value_counts(available["available_date"])
             days = frequency.field("values").to_pylist()
             counts.update(dict(zip(days, frequency.field("counts").to_pylist())))
@@ -363,7 +363,9 @@ def replay_blocks(paths, end, *, block_rows=None, arrow=False):
         import pandas as pd
 
         for path in paths:
-            available = pd.read_parquet(path, columns=["available_date"])["available_date"]
+            available = pd.read_parquet(path, columns=["available_date"])[
+                "available_date"
+            ]
             eligible = available[(available >= "2019-10-01") & (available <= end)]
             counts.update(eligible.value_counts().to_dict())
     blocks = []
@@ -401,7 +403,9 @@ def replay_rows(paths, blocks, start, stop, *, arrow=False):
                     # Keep the same union of source columns as concat_tables.
                     # One scanner dataset per shard lets Arrow reuse metadata
                     # and scan fragments in parallel for each bounded date block.
-                    schema = pa.unify_schemas([parquet.read_schema(path) for path in paths])
+                    schema = pa.unify_schemas(
+                        [parquet.read_schema(path) for path in paths]
+                    )
                     dataset = ds.dataset(paths, format="parquet", schema=schema)
                     available = ds.field("available_date")
                 table = dataset.to_table(
@@ -410,7 +414,9 @@ def replay_rows(paths, blocks, start, stop, *, arrow=False):
                     fragment_readahead=2,
                 ).sort_by([("available_date", "ascending"), ("series_id", "ascending")])
                 if len(table) != size:
-                    raise ValueError("Replay input no longer matches its immutable snapshot")
+                    raise ValueError(
+                        "Replay input no longer matches its immutable snapshot"
+                    )
                 begin = max(0, start - cursor)
                 length = min(size, stop - cursor) - begin
                 for batch in table.slice(begin, length).to_batches(max_chunksize=4096):
@@ -418,16 +424,15 @@ def replay_rows(paths, blocks, start, stop, *, arrow=False):
                 del table
                 cursor += size
                 continue
-            frames = [
-                pd.read_parquet(path, filters=filters)
-                for path in paths
-            ]
+            frames = [pd.read_parquet(path, filters=filters) for path in paths]
             frame = pd.concat(frames, ignore_index=True).sort_values(
                 ["available_date", "series_id"]
             )
             if len(frame) != size:
-                raise ValueError("Replay input no longer matches its immutable snapshot")
-            part = frame.iloc[max(0, start - cursor): stop - cursor]
+                raise ValueError(
+                    "Replay input no longer matches its immutable snapshot"
+                )
+            part = frame.iloc[max(0, start - cursor) : stop - cursor]
             columns = list(part.columns)
             for values in part.itertuples(index=False, name=None):
                 yield dict(zip(columns, values))
@@ -445,13 +450,18 @@ def _publish(lab, rid, max_records=None):
     if row["status"] == "failed_integrity":
         raise ValueError("完整性失败的回放需要新建运行")
     spec = json.loads(row["payload"])
-    paths = [lab.root / s["path"] for s in lab.series(spec["dataset_id"])
-             if s["status"] == "ready"]
+    paths = [
+        lab.root / s["path"]
+        for s in lab.series(spec["dataset_id"])
+        if s["status"] == "ready"
+    ]
     parallel = os.getenv("CONTEST_PARALLEL_PUBLISHER") == "1"
     arrow = parallel or os.getenv("CONTEST_ARROW_REPLAY") == "1"
     count, days, blocks = replay_blocks(paths, spec["end"], arrow=arrow)
     if not count or not 0 <= row["sent"] <= count:
-        raise ValueError("Replay contains no observations or its confirmed cursor is invalid")
+        raise ValueError(
+            "Replay contains no observations or its confirmed cursor is invalid"
+        )
     spec["input_records"] = count
     spec["expected_days"] = days
     with mysql() as c, c.cursor() as cur:
@@ -484,9 +494,14 @@ def _publish(lab, rid, max_records=None):
                 if len(events) > 1
                 else events[0]
             )
-            pending.append(pub.send(
-                TOPICS[0], value=payload, key=route_key, partition=shard,
-            ))
+            pending.append(
+                pub.send(
+                    TOPICS[0],
+                    value=payload,
+                    key=route_key,
+                    partition=shard,
+                )
+            )
             events.clear()
             buffered_bytes[shard] = 0
 
@@ -525,9 +540,7 @@ def _publish(lab, rid, max_records=None):
             }
             send_control(control)
         stop = (
-            min(count, row["sent"] + max_records)
-            if max_records is not None
-            else count
+            min(count, row["sent"] + max_records) if max_records is not None else count
         )
         rate = spec.get("rate_per_second", 0)
         # Preserve the original pause cadence at human replay speeds. At high input
@@ -552,7 +565,9 @@ def _publish(lab, rid, max_records=None):
             event["stream_run_id"] = rid
             if event["available_date"] != available_day:
                 available_day = event["available_date"]
-                watermark_day = (date.fromisoformat(available_day) + watermark_offset).isoformat()
+                watermark_day = (
+                    date.fromisoformat(available_day) + watermark_offset
+                ).isoformat()
             event["watermark_date"] = watermark_day
             encoded = wire(event)
             raw_batch.append(
@@ -564,7 +579,11 @@ def _publish(lab, rid, max_records=None):
                 }
             )
             payload = encoded.encode()
-            shard = zlib.crc32(event["series_id"].encode()) % partitions if partitions > 1 else 0
+            shard = (
+                zlib.crc32(event["series_id"].encode()) % partitions
+                if partitions > 1
+                else 0
+            )
             if buffered_bytes[shard] + len(payload) >= 256 * 1024:
                 send_buffered(shard)
             buffered[shard].append(payload)
@@ -682,14 +701,19 @@ def ch_facts(payload):
 
 def feature_window_facts(cur, envelopes):
     decoded = [json.loads(row["payload"]) for row in envelopes]
-    references = list(dict.fromkeys(
-        tuple(value["feature_window"]) for value in decoded if "feature_window" in value
-    ))
+    references = list(
+        dict.fromkeys(
+            tuple(value["feature_window"])
+            for value in decoded
+            if "feature_window" in value
+        )
+    )
     windows = {}
     if references:
         cur.execute(
             "SELECT run_id,day,payload FROM day_features WHERE (run_id,day) IN ("
-            + ",".join(["(%s,%s)"] * len(references)) + ")",
+            + ",".join(["(%s,%s)"] * len(references))
+            + ")",
             tuple(part for reference in references for part in reference),
         )
         windows = {
@@ -697,13 +721,17 @@ def feature_window_facts(cur, envelopes):
             for row in cur.fetchall()
         }
         if windows.keys() != set(references):
-            raise RuntimeError("analytical delivery references a missing committed feature window")
+            raise RuntimeError(
+                "analytical delivery references a missing committed feature window"
+            )
     for value in decoded:
         if "feature_window" in value:
             rid, day = value["feature_window"]
             for feature in windows[(rid, day)]:
                 yield {
-                    "id": feature["event_id"], "run_id": rid, "day": day,
+                    "id": feature["event_id"],
+                    "run_id": rid,
+                    "day": day,
                     "payload": wire(feature),
                 }
         elif "batch" in value:
@@ -726,8 +754,11 @@ def flush_ch():
                 group = [r for r in rows if r["table_name"] == table]
                 if group:
                     facts = (
-                        feature_window_facts(cur, group) if table == "features"
-                        else (fact for row in group for fact in ch_facts(row["payload"]))
+                        feature_window_facts(cur, group)
+                        if table == "features"
+                        else (
+                            fact for row in group for fact in ch_facts(row["payload"])
+                        )
                     )
                     ch(
                         f"INSERT INTO {table} FORMAT JSONEachRow",
@@ -830,7 +861,11 @@ def drain(pub, role=None):
 def consume(role, stop_event=None):
     stop_event = stop_event or threading.Event()
     topic = TOPICS[1] if role == "features" else TOPICS[2]
-    writers = int(os.getenv("CONTEST_PARALLEL_FEATURE_WRITERS", "1")) if role == "features" else 1
+    writers = (
+        int(os.getenv("CONTEST_PARALLEL_FEATURE_WRITERS", "1"))
+        if role == "features"
+        else 1
+    )
     if not 1 <= writers <= 8:
         raise ValueError("CONTEST_PARALLEL_FEATURE_WRITERS must be 1–8")
     compress = os.getenv("CONTEST_FEATURE_WINDOW_COMPRESSION") == "1"
@@ -845,7 +880,8 @@ def consume(role, stop_event=None):
     broker = os.getenv("CONTEST_KAFKA", "kafka:9092")
     fetch_bytes = (
         max(8, poll_windows // 8) * 1024 * 1024
-        if role == "features" and (writers > 1 or os.getenv("CONTEST_FEATURE_TRANSACTION_WINDOWS"))
+        if role == "features"
+        and (writers > 1 or os.getenv("CONTEST_FEATURE_TRANSACTION_WINDOWS"))
         else 1024 * 1024
     )
     consumer = KafkaConsumer(
@@ -907,9 +943,13 @@ def consume(role, stop_event=None):
             if mode == "thread":
                 pool = ThreadPoolExecutor(max_workers=writers)
             elif mode == "process":
-                pool = ProcessPoolExecutor(max_workers=writers, mp_context=get_context("spawn"))
+                pool = ProcessPoolExecutor(
+                    max_workers=writers, mp_context=get_context("spawn")
+                )
             else:
-                raise ValueError("CONTEST_FEATURE_WRITER_MODE must be process or thread")
+                raise ValueError(
+                    "CONTEST_FEATURE_WRITER_MODE must be process or thread"
+                )
             ready = [pool.submit(initialize_writer) for _ in range(writers)]
             for future in ready:
                 future.result()
@@ -921,7 +961,9 @@ def consume(role, stop_event=None):
             elif pool is None:
                 feature_messages(messages, role)
             else:
-                parallel_feature_messages(messages, pool, writers, compress, direct_columnar)
+                parallel_feature_messages(
+                    messages, pool, writers, compress, direct_columnar
+                )
 
         while not stop_event.is_set():
             batches = guarded_poll(consumer, guard)
@@ -935,7 +977,10 @@ def consume(role, stop_event=None):
                 heartbeat = time.monotonic()
             for _, messages in batches.items():
                 consume_partition(
-                    messages, role, process, lambda message, error: reject_message(role, message, error)
+                    messages,
+                    role,
+                    process,
+                    lambda message, error: reject_message(role, message, error),
                 )
                 if messages:
                     wake.set()
@@ -973,7 +1018,11 @@ def record_offset(cur, receipt):
 def reject_message(role, message, error):
     value = message.value
     sample = value if isinstance(value, bytes) else json.dumps(value)
-    rid = value.get("stream_run_id", value.get("run_id")) if isinstance(value, dict) else None
+    rid = (
+        value.get("stream_run_id", value.get("run_id"))
+        if isinstance(value, dict)
+        else None
+    )
     if not isinstance(rid, str) or not 1 <= len(rid) <= 40:
         rid = None
     reason = error.reason[:300]
@@ -1099,7 +1148,9 @@ def stream_rows(table, rid=None, limit=500):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("role", choices=["bootstrap", "features", "alerts", "publish", "materialize"])
+    p.add_argument(
+        "role", choices=["bootstrap", "features", "alerts", "publish", "materialize"]
+    )
     p.add_argument("--run-id")
     a = p.parse_args()
     if a.role == "bootstrap":

@@ -1,4 +1,4 @@
-import React from "react";
+import MarketDesk, { Validation } from "./MarketDesk";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import {
   cleanup,
@@ -151,7 +151,10 @@ describe("critical contest workflows", () => {
     await screen.findByRole("heading", { name: "登录 MarketSentinel" });
     await user.type(screen.getByLabelText("密码"), "synthetic-test-password");
     await user.click(screen.getByRole("button", { name: "登录工作区" }));
-    await user.click(await screen.findByRole("button", { name: "校验并继续导入" }));
+    await user.click(await screen.findByText(/数据接入与训练/));
+    await user.click(
+      await screen.findByRole("button", { name: "校验并继续导入" }),
+    );
     await screen.findByText(/当前为只读观察员/);
     expect(calls.some((c) => c.path === "/api/lab/import")).toBe(false);
     await user.click(screen.getByRole("button", { name: "历史回放" }));
@@ -174,14 +177,7 @@ describe("critical contest workflows", () => {
         .disabled,
     ).toBe(true);
     await user.click(screen.getByRole("button", { name: "研究与案例" }));
-    await screen.findByRole("heading", { name: "Agent 研究规划" });
-    expect(
-      (
-        screen.getByRole("button", {
-          name: "调用模型规划一次",
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(true);
+    await screen.findByLabelText("研究工具");
     await user.click(screen.getByRole("button", { name: "运行监控" }));
     await screen.findByText(/"mysql": true/);
     await user.click(screen.getByRole("button", { name: "退出" }));
@@ -199,8 +195,8 @@ describe("critical contest workflows", () => {
     await screen.findByRole("heading", { name: "登录 MarketSentinel" });
     expect(localStorage.length).toBe(0);
   });
-  it("submits a frozen training specification and displays metadata without paid model calls", async () => {
-    const call = vi.fn(async (path: string, body?: any) =>
+  it("submits a frozen training specification and displays metadata", async () => {
+    const call = vi.fn(async (path: string) =>
       path === "/registry"
         ? { aliases: [] }
         : path === "/analyses"
@@ -224,13 +220,13 @@ describe("critical contest workflows", () => {
       expect(call).toHaveBeenCalledWith("/models", {
         method: "hmm",
         components: 3,
-        reduction: "pca95",
+        reduction: "grouped",
         train_end: "2022-12-31",
+        history_start: "2006-01-01",
       }),
     );
     await user.click(screen.getByRole("button", { name: "检查特征与投影" }));
     await screen.findByText(/测试定义/);
-    expect(call.mock.calls.some(([p]) => p.includes("agent"))).toBe(false);
   });
   it("requires an approved research record before showing the execution action", async () => {
     let status = "proposed";
@@ -264,9 +260,6 @@ describe("critical contest workflows", () => {
     await user.click(screen.getByRole("button", { name: "执行已批准工具" }));
     await waitFor(() =>
       expect(call).toHaveBeenCalledWith("/research/r1/execute", {}),
-    );
-    expect(call.mock.calls.filter(([p]) => p === "/agent/plan")).toHaveLength(
-      0,
     );
   });
   it("keeps PDF submission disabled without a file and renders monitor failure clearly", async () => {
@@ -310,4 +303,127 @@ it("separates pending deliveries from completed history and offers real evidence
     screen.getByRole("link", { name: "capacity.json" }).getAttribute("href"),
   ).toBe("/api/lab/reports/capacity.json");
   expect(screen.getByText("待恢复")).toBeTruthy();
+});
+
+it("replays a dated decision, inspects its source and filters calendar releases", async () => {
+  const modelData = {
+    day: "2025-04-06",
+    first: "2024-01-01",
+    last: "2025-04-07",
+    next: "2025-04-07",
+    trainEnd: "2022-12-31",
+    dataset: dataset.id,
+    state: "中等压力",
+    duration: 2,
+    since: "2025-04-05",
+    probabilities: { 低压力: 0.2, 中等压力: 0.7, 高压力: 0.1 },
+    context: {},
+    history: [
+      ["2025-04-05", 0.1, "中等压力", 0, 101],
+      ["2025-04-06", 0.1, "中等压力", 1, 95],
+    ],
+    events: [{ day: "2025-04-06", action: "局部冲击", groups: ["美国权益"] }],
+    quotes: [
+      {
+        name: "标普500",
+        group: "美国权益",
+        unit: "%",
+        changes: [-1, -2, -3, -4, -5],
+        history: [101, 95],
+        observed: "2025-04-04",
+        available: "2025-04-06",
+        value: 95,
+        fresh: true,
+        shock: true,
+        series: "sp",
+        line: 7,
+        source: "index.csv",
+        trace: "test-trace",
+      },
+    ],
+    explain: {
+      other: "低压力",
+      prior: 0.5,
+      observations: 0.8,
+      impact: [{ group: "美国权益", delta: 2 }],
+    },
+  };
+  const call = vi.fn(async (path: string) =>
+    path.startsWith("/calendar/")
+      ? {
+          items: [
+            { id: "fixture", title: "缺预期", gap: null },
+            { id: "f2", title: "有预期", gap: 0 },
+          ],
+        }
+      : modelData,
+  );
+  const props = {
+    call,
+    model: model.id,
+    models: [model],
+    setModel: vi.fn(),
+    go: vi.fn(),
+    role: "viewer",
+    tasks: [],
+    refresh: vi.fn(),
+  };
+  const { rerender } = render(<MarketDesk {...props} page="overview" />);
+  fireEvent.click(await screen.findByRole("button", { name: /标普500/ }));
+  expect(screen.getByText("test-trace")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("上一快照"));
+  await waitFor(() =>
+    expect(call.mock.calls.at(-1)?.[0]).toContain("day=2025-04-05"),
+  );
+  fireEvent.change(screen.getByLabelText("跨组门槛"), {
+    target: { value: "3" },
+  });
+  await waitFor(() =>
+    expect(call.mock.calls.at(-1)?.[0]).toContain("minimum=3"),
+  );
+  rerender(<MarketDesk {...props} page="macro" />);
+  await screen.findByText("有预期");
+  expect(screen.queryByText("缺预期")).toBeNull();
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(screen.getByText("缺预期")).toBeTruthy();
+});
+it("shows independent comparisons while protecting read-only sessions", async () => {
+  const call = vi.fn(async () => ({
+    folds: [
+      { year: 2025, fit: { converged: true }, method: "hmm", model: "h1" },
+    ],
+    prediction: {},
+    confirmation: {
+      assets: ["A", "B"],
+      aggregate: [
+        {
+          groups: 1,
+          rows: 50,
+          signals: 4,
+          hits: 2,
+          stress: 8,
+          precision: 0.5,
+          coverage: 0.25,
+        },
+      ],
+    },
+  }));
+  render(
+    <Validation
+      call={call}
+      ds={dataset.id}
+      role="viewer"
+      refresh={vi.fn()}
+      tasks={[]}
+    />,
+  );
+  await screen.findByText("50.0%");
+  expect(
+    (screen.getByRole("button", { name: "运行历史检验" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
+  fireEvent.change(screen.getByLabelText("检验年度"), {
+    target: { value: "2025" },
+  });
+  expect(screen.queryByText("50.0%")).toBeNull();
 });

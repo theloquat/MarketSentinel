@@ -37,7 +37,7 @@ def per_series(df):
     return df
 
 
-def panel(lab, dataset_id, *, until=None):
+def panel(lab, dataset_id, *, until=None, since="2020-01-01", evidence_rows=True):
     series = {s["name"]: s for s in lab.series(dataset_id) if s["status"] == "ready"}
     missing = [n for n in CORE_NAMES if n not in series]
     if missing:
@@ -71,11 +71,7 @@ def panel(lab, dataset_id, *, until=None):
     first = max(f.available_date.min() for _, f in frames)
     last = max(f.available_date.max() for _, f in frames)
     days = pd.DataFrame(
-        {
-            "day": pd.date_range(max(first, "2020-01-01"), last, freq="D").strftime(
-                "%Y-%m-%d"
-            )
-        }
+        {"day": pd.date_range(max(first, since), last, freq="D").strftime("%Y-%m-%d")}
     )
     evidence = {}
     for s, f in frames:
@@ -110,21 +106,20 @@ def panel(lab, dataset_id, *, until=None):
     advances = (fingerprint != fingerprint.shift(1)).any(axis=1)
     idx = days.index[mask & advances]
     result = days.loc[idx].reset_index(drop=True)
-    result.attrs["evidence"] = {
-        str(days.loc[i, "day"]): [
-            {
-                "series_id": sid,
-                "event_id": frame.loc[i, "event_id"],
-                "observation_date": frame.loc[i, "observation_date"],
-                "available_date": frame.loc[i, "available_date"],
-                "source_row": int(frame.loc[i, "source_row"]),
-                "value": float(frame.loc[i, "value"]),
-                "age_days": (
-                    pd.Timestamp(days.loc[i, "day"]) - frame.loc[i, "available_ts"]
-                ).days,
-            }
-            for sid, frame in evidence.items()
-        ]
-        for i in idx
-    }
+    if not evidence_rows:
+        return result, columns, metadata
+    records = {day: [] for day in result.day}
+    for sid, joined in evidence.items():
+        selected = joined.loc[
+            idx,
+            ["event_id", "observation_date", "available_date", "source_row", "value"],
+        ].copy()
+        selected["age_days"] = (
+            joined.loc[idx, "ts"] - joined.loc[idx, "available_ts"]
+        ).dt.days
+        selected["source_row"] = selected["source_row"].astype(int)
+        selected["series_id"] = sid
+        for day, row in zip(result.day, selected.to_dict("records")):
+            records[day].append(row)
+    result.attrs["evidence"] = records
     return result, columns, metadata

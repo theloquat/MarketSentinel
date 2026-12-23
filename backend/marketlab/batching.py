@@ -15,7 +15,9 @@ def feature_delivery(rid, batch):
     from .contracts import identity
 
     day = batch["day"]
-    key = "features:batch:" + identity([(rid, f["event_id"]) for f in batch["features"]])
+    key = "features:batch:" + identity(
+        [(rid, f["event_id"]) for f in batch["features"]]
+    )
     return key, "features", wire({"feature_window": [rid, day]})
 
 
@@ -47,7 +49,7 @@ def transition(spec, card, artifact, latest, alpha, batch):
         not batch.get("scored_in_flink")
         and valid
         and advanced
-        and "2020-01-01" <= day <= spec["end"]
+        and artifact.get("history_start", "2020-01-01") <= day <= spec["end"]
         and (artifact.get("method") == "hmm" or day >= spec["start"])
     ):
         values = []
@@ -105,7 +107,7 @@ def transition(spec, card, artifact, latest, alpha, batch):
         not batch.get("scored_in_flink")
         and valid
         and advanced
-        and "2020-01-01" <= day <= spec["end"],
+        and artifact.get("history_start", "2020-01-01") <= day <= spec["end"],
     )
 
 
@@ -225,7 +227,8 @@ def feature_messages(messages, role="features"):
             chunk = items[index : index + chunk_size]
             last = chunk[-1]
             feature_group(
-                [m.value for m in chunk], (role, last.partition, last.offset),
+                [m.value for m in chunk],
+                (role, last.partition, last.offset),
                 compress=compress,
             )
 
@@ -271,7 +274,9 @@ def state_group(results, receipt=None):
             "State microbatch must contain at most 64 ordered states of one run"
         )
     with mysql() as connection, connection.cursor() as cur:
-        cur.execute("SELECT payload,status FROM stream_runs WHERE id=%s FOR UPDATE", (rid,))
+        cur.execute(
+            "SELECT payload,status FROM stream_runs WHERE id=%s FOR UPDATE", (rid,)
+        )
         row = cur.fetchone()
         if not row:
             raise InvalidReplayData("Unknown stream run")

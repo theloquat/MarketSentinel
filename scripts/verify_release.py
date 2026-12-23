@@ -113,10 +113,6 @@ def main():
 
         check("websocket_bridge", asyncio.run(socket_test()))
         check("monitor", c.get("/api/lab/monitor").status_code == 200)
-        check(
-            "agent_config_no_call",
-            c.get("/api/lab/admin/llm").status_code == 200,
-        )
         pdf = ROOT / ".quantos-contest/raw/external/treasury-2020Q2.pdf"
         if pdf.exists():
             with pdf.open("rb") as f:

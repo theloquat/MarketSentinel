@@ -1,111 +1,12 @@
 import json
-from contextlib import contextmanager
+import sys
 import pytest
 from fastapi.testclient import TestClient
 from marketlab.api import create_app
-from marketlab.agent import save_config, public_config, plan
 from marketlab.evaluation import warning_metrics
 from marketlab.security import issue
 from marketlab.access_setup import initialize_access
 from test_contest import official, lab  # noqa: F401
-
-
-def test_llm_budget_and_output_do_not_execute_tools(lab, monkeypatch):  # noqa: F811
-    save_config(
-        lab,
-        {
-            "base_url": "https://test.invalid/v1",
-            "model": "fixture",
-            "api_key": "fixture-secret",
-            "max_calls_per_day": 1,
-            "token_parameter": "max_tokens",
-            "token_budget_per_day": 16000,
-        },
-    )
-    assert "api_key" not in public_config(lab)
-    sent = []
-
-    class Client:
-        def __init__(self, **kwargs):
-            assert kwargs["follow_redirects"] is False
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            pass
-
-        @contextmanager
-        def stream(self, method, url, **kwargs):
-            assert method == "POST"
-            sent.append(url)
-
-            class Response:
-                status_code = 200
-                headers = {}
-
-                def iter_raw(self, **kwargs):
-                    yield json.dumps({
-                        "usage": {"total_tokens": 40},
-                        "choices": [
-                            {
-                                "message": {
-                                    "content": json.dumps(
-                                        {
-                                            "tool": "quality_audit",
-                                            "hypothesis": "检查数据质量及来源可得性，发现缺失则不能直接建模。",
-                                            "day": "2020-03-16",
-                                            "model_ids": [],
-                                        }
-                                    )
-                                }
-                            }
-                        ],
-                    }).encode()
-
-            yield Response()
-
-    monkeypatch.setattr("marketlab.agent.model_destination", lambda url: (url, "test.invalid", "test.invalid"))
-    monkeypatch.setattr("marketlab.agent.httpx.Client", Client)
-    result = plan(lab, "核对官方数据质量", "fixture")
-    assert len(sent) == 1
-    assert (
-        lab.rows("SELECT status FROM research WHERE id=?", (result["research_id"],))[0][
-            "status"
-        ]
-        == "proposed"
-    )
-    with pytest.raises(ValueError, match="预算"):
-        plan(lab, "再次请求", "fixture")
-    assert len(sent) == 1
-    with pytest.raises(ValueError, match="重新填写"):
-        save_config(lab, {"base_url": "https://other.invalid"})
-
-
-def test_failed_llm_attempt_remains_budgeted(lab, monkeypatch):  # noqa: F811
-    save_config(
-        lab,
-        {
-            "base_url": "https://test.invalid",
-            "model": "fixture",
-            "api_key": "do-not-leak",
-            "max_calls_per_day": 1,
-            "token_budget_per_day": 16000,
-        },
-    )
-
-    class Broken:
-        def __init__(self, **kwargs):
-            raise RuntimeError("do-not-leak")
-
-    monkeypatch.setattr("marketlab.agent.model_destination", lambda url: (url, "test.invalid", "test.invalid"))
-    monkeypatch.setattr("marketlab.agent.httpx.Client", Broken)
-    with pytest.raises(ValueError) as caught:
-        plan(lab, "检查数据缺口", "fixture")
-    assert "do-not-leak" not in str(caught.value)
-    assert public_config(lab)["calls_today"] == 1
-    assert public_config(lab)["history"][0]["status"] == "failed_or_uncertain"
-    assert not lab.rows("SELECT * FROM research")
 
 
 def test_authenticated_backend_roles_and_research_lifecycle(
@@ -127,6 +28,8 @@ def test_authenticated_backend_roles_and_research_lifecycle(
         )
         assert c.get("/api/lab/summary").status_code == 200
         assert c.post("/api/lab/research", json={}).status_code == 403
+        assert c.post("/api/lab/validation").status_code == 403
+        assert c.post("/api/lab/prepare").status_code == 403
         assert c.get("/api/lab/admin/audit").status_code == 403
         c.headers.update({"Authorization": "Bearer " + admin})
         response = c.post(
@@ -147,7 +50,7 @@ def test_authenticated_backend_roles_and_research_lifecycle(
         from marketlab.research import execute
 
         result = execute(lab, rid, "fixture")
-        assert result["llm_calls"] == 0
+        assert result["tool"] == "quality_audit"
         assert c.post("/api/lab/research/" + rid + "/execute").status_code == 400
         assert (
             c.post(
@@ -182,6 +85,12 @@ def test_pdf_rejects_fake_and_roundtrips_real(lab):  # noqa: F811
             "/api/lab/pdf",
             files={"file": ("real.pdf", file.getvalue(), "application/pdf")},
         )
+        if sys.platform != "linux":
+            # The extraction subprocess must fail closed without Linux limits.
+            assert result.status_code == 400
+            assert "PDF解析失败" in result.json()["detail"]
+            assert not lab.rows("SELECT id FROM documents WHERE kind='pdf'")
+            return
         assert result.status_code == 201
         receipt = result.json()
         assert receipt["pages"] == 1 and receipt["publication_verified"] is False

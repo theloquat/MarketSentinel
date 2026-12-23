@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import os
 import strawberry
 from strawberry.fastapi import GraphQLRouter
 from strawberry.scalars import JSON
@@ -72,6 +73,20 @@ def router(lab, summary):
                 "SELECT payload FROM results WHERE run_id=? ORDER BY day DESC LIMIT ?",
                 (run_id, limit),
             )
+            if not rows and os.getenv("CONTEST_MYSQL_HOST"):
+                if not run_id or len(run_id) > 40:
+                    raise ValueError("invalid run")
+                from .distributed import mysql
+
+                def stream_states():
+                    with mysql() as c, c.cursor() as cur:
+                        cur.execute(
+                            "SELECT payload FROM stream_results WHERE run_id=%s ORDER BY day DESC LIMIT %s",
+                            (run_id, limit),
+                        )
+                        return cur.fetchall()
+
+                rows = await run_in_threadpool(stream_states)
             return [json.loads(r["payload"]) for r in rows]
 
     schema = strawberry.Schema(

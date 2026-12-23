@@ -17,19 +17,72 @@ def fit_candidate(
     method="hmm",
     components=3,
     reduction="pca95",
+    since="2020-01-01",
 ):
     if (
         method not in ("gmm", "hmm")
         or components not in (2, 3, 4)
-        or reduction not in ("none", "pca95")
+        or reduction not in ("none", "pca95", "grouped")
     ):
         raise ValueError("invalid model specification")
-    frame, columns, metadata = panel(lab, dataset_id, until=train_end)
-    if len(frame) < 100:
+    frame, columns, metadata = panel(
+        lab, dataset_id, until=train_end, since=since, evidence_rows=False
+    )
+    artifact, fit_status, dimensions = fit_matrix(
+        frame[columns].to_numpy(float), columns, metadata, method, components, reduction
+    )
+    artifact["history_start"] = since
+    model_id = identity(
+        {"artifact": artifact, "dataset_id": dataset_id, "train_end": train_end}
+    )[:24]
+    path = lab.root / "models" / (model_id + ".json")
+    path.write_text(canonical(artifact))
+    card = {
+        "history_start": since,
+        "id": model_id,
+        "dataset_id": dataset_id,
+        "train_end": train_end,
+        "train_start": frame.day.iloc[0],
+        "train_rows": len(frame),
+        "created_at": utcnow(),
+        "features": metadata,
+        "artifact_hash": identity(artifact),
+        "path": str(path.relative_to(lab.root)),
+        "method": method,
+        "components": components,
+        "reduction": reduction,
+        "latent_dimensions": dimensions,
+        "fit": fit_status,
+        "limitations": [
+            "历史可得性采用披露的重建假设，非PIT认证",
+            "状态概率不是涨跌准确率",
+            "HMM使用单向过滤，禁止测试区间后向平滑",
+            "效果需独立时间留出比较",
+        ],
+        "converged": fit_status["converged"],
+    }
+    lab.execute("INSERT OR IGNORE INTO models VALUES(?,?)", (model_id, canonical(card)))
+    return card
+
+
+def factor_projection(metadata):
+    """Orthonormal block averages. US indices share one vote per measure."""
+    groups = {}
+    for i, m in enumerate(metadata):
+        name = "美国权益" if m["name"] in ("标普500", "纳斯达克100") else m["name"]
+        groups.setdefault(name + ":" + m["measure"], []).append(i)
+    weights = np.zeros((len(groups), len(metadata)))
+    for row, members in zip(weights, groups.values()):
+        row[members] = 1 / np.sqrt(len(members))
+    return weights, list(groups)
+
+
+def fit_matrix(x, columns, metadata, method, components, reduction):
+    if len(x) < 100:
         raise ValueError("训练快照不足100个")
-    x = frame[columns].to_numpy(float)
     scaler = StandardScaler().fit(x)
     z = scaler.transform(x)
+    working = z
     projection = None
     if reduction == "pca95":
         pca = PCA(n_components=0.95, svd_solver="full").fit(z)
@@ -39,19 +92,38 @@ def fit_candidate(
             "center": pca.mean_.tolist(),
             "variance": pca.explained_variance_ratio_.tolist(),
         }
-    else:
-        working = z
+    elif reduction == "grouped":
+        factors, labels = factor_projection(metadata)
+        working = z @ factors.T
+        projection = {
+            "components": factors.tolist(),
+            "center": [0.0] * len(columns),
+            "factors": labels,
+        }
     if method == "hmm":
         from hmmlearn.hmm import GaussianHMM
 
-        estimator = GaussianHMM(
-            n_components=components,
-            covariance_type="diag",
-            n_iter=200,
-            tol=1e-4,
-            random_state=17,
-            min_covar=1e-3,
-        ).fit(working)
+        candidates = []
+        for seed in (17, 29, 43, 59, 71) if reduction == "grouped" else (17,):
+            candidate = GaussianHMM(
+                n_components=components,
+                covariance_type="diag",
+                n_iter=200,
+                tol=1e-4,
+                random_state=seed,
+                min_covar=1e-3,
+            ).fit(working)
+            history = candidate.monitor_.history
+            converged = (
+                len(history) >= 2
+                and -1e-6 <= history[-1] - history[-2] < candidate.monitor_.tol
+            )
+            score = float(candidate.score(working))
+            if np.isfinite(score):
+                candidates.append((bool(converged), score, seed, candidate))
+        if not candidates:
+            raise ValueError("没有可用的收敛候选")
+        _, _, seed, estimator = max(candidates)
         means = estimator.means_
         cov = estimator.covars_
         if cov.ndim == 3:
@@ -61,10 +133,13 @@ def fit_candidate(
         fit_status = {
             "converged": bool(
                 len(estimator.monitor_.history) >= 2
-                and -1e-6 <= estimator.monitor_.history[-1] - estimator.monitor_.history[-2]
+                and -1e-6
+                <= estimator.monitor_.history[-1] - estimator.monitor_.history[-2]
                 < estimator.monitor_.tol
             ),
             "iterations": estimator.monitor_.iter,
+            "initializations": len(candidates),
+            "seed": seed,
             "train_log_likelihood": float(estimator.score(working)),
         }
     else:
@@ -129,36 +204,7 @@ def fit_candidate(
         "policy": POLICY,
         "inference": "causal-filter-v1",
     }
-    model_id = identity(
-        {"artifact": artifact, "dataset_id": dataset_id, "train_end": train_end}
-    )[:24]
-    path = lab.root / "models" / (model_id + ".json")
-    path.write_text(canonical(artifact))
-    card = {
-        "id": model_id,
-        "dataset_id": dataset_id,
-        "train_end": train_end,
-        "train_start": frame.day.iloc[0],
-        "train_rows": len(frame),
-        "created_at": utcnow(),
-        "features": metadata,
-        "artifact_hash": identity(artifact),
-        "path": str(path.relative_to(lab.root)),
-        "method": method,
-        "components": components,
-        "reduction": reduction,
-        "latent_dimensions": working.shape[1],
-        "fit": fit_status,
-        "limitations": [
-            "历史可得性采用披露的重建假设，非PIT认证",
-            "状态概率不是涨跌准确率",
-            "HMM使用单向过滤，禁止测试区间后向平滑",
-            "效果需独立时间留出比较",
-        ],
-        "converged": fit_status["converged"],
-    }
-    lab.execute("INSERT OR IGNORE INTO models VALUES(?,?)", (model_id, canonical(card)))
-    return card
+    return artifact, fit_status, working.shape[1]
 
 
 def filtered_inference(artifact, values, previous=None):

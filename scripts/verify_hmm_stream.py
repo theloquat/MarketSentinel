@@ -9,7 +9,18 @@ from marketlab.replay import create_run, advance
 from marketlab.contracts import ReplayRequest
 
 l = Lab()
-model = "f7817b51d0d3aa6d431a2adb"
+model = os.getenv("MODEL_ID")
+if not model:
+    cards = l.rows(
+        """SELECT id FROM models WHERE json_extract(card,'$.method')='hmm'
+          AND json_extract(card,'$.converged')=1 AND json_extract(card,'$.dataset_id')=?
+          AND json_extract(card,'$.train_end') < '2023-01-01'
+          ORDER BY rowid DESC LIMIT 1""",
+        (l.dataset()["id"],),
+    )
+    if not cards:
+        raise ValueError("请先训练截至 2022 年的 HMM")
+    model = cards[0]["id"]
 spec = ReplayRequest(model_id=model, start="2023-01-01", end="2026-05-02")
 reference = os.getenv("REFERENCE_RUN") or create_run(l, spec)
 advance(l, reference, 5000)
@@ -55,7 +66,6 @@ report = {
     "max_probability_difference": error,
     "seconds": time.monotonic() - t,
     "model_id": model,
-    "paid_calls": 0,
 }
 (l.root / "reports" / "hmm-stream-parity.json").write_text(json.dumps(report, indent=2))
 print(json.dumps(report, indent=2), flush=True)

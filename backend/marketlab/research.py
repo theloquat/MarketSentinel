@@ -64,7 +64,11 @@ def execute(lab, rid, actor):
             raise ValueError("研究未绑定可用的数据版本，请重新提交审批")
         tool = spec["tool"]
         ids = spec.get("model_ids", [])
-        if tool in ("model_compare", "warning_sweep") and ids and research_dataset(lab, spec) != ds:
+        if (
+            tool in ("model_compare", "warning_sweep")
+            and ids
+            and research_dataset(lab, spec) != ds
+        ):
             raise ValueError("研究模型与审批的数据版本不一致")
         c.execute(
             "UPDATE research SET status='running',updated_at=? WHERE id=?",
@@ -108,7 +112,6 @@ def execute(lab, rid, actor):
             "executed_by": actor,
             "created_at": utcnow(),
             "result": result,
-            "llm_calls": 0,
         }
         lab.execute(
             "UPDATE research SET status='review',result=?,updated_at=? WHERE id=?",
@@ -175,7 +178,12 @@ def warning_sweep(lab, model_id):
     from .modeling import score_frame
 
     card, artifact = load(lab, model_id)
-    f, cols, _ = panel(lab, card["dataset_id"])
+    f, cols, _ = panel(
+        lab,
+        card["dataset_id"],
+        since=artifact.get("history_start", "2020-01-01"),
+        evidence_rows=False,
+    )
     rows = [
         r
         for r in score_frame(artifact, f, cols)
@@ -183,26 +191,27 @@ def warning_sweep(lab, model_id):
     ]
     if not rows:
         raise ValueError("验证区间为空，训练截止需早于2023-12-31")
-    result = []
-    for threshold in (0.6, 0.75, 0.9):
-        for cooldown in (1, 5, 10):
-            last = None
-            count = 0
-            for row in rows:
-                d = date.fromisoformat(row["day"])
-                if row["probabilities"].get("高压力", 0) >= threshold and (
-                    last is None or (d - last).days > cooldown
-                ):
-                    count += 1
-                    last = d
-            result.append(
-                {"threshold": threshold, "cooldown": cooldown, "alerts": count}
-            )
+    from .validation import metrics, targets
+
+    spx = next(s for s in lab.series(card["dataset_id"]) if s["name"] == "标普500")
+    t = targets(pd.read_parquet(lab.root / spx["path"]), [r["day"] for r in rows])
+    t = t[t.known <= "2023-12-31"]
+    probs = {r["day"]: r["probabilities"]["高压力"] for r in rows}
+    scores = [probs[d] for d in t.day]
+    result = [
+        {
+            "threshold": threshold,
+            "cooldown": cooldown,
+            **metrics(t, scores, threshold, cooldown),
+        }
+        for threshold in (0.6, 0.75, 0.9)
+        for cooldown in (1, 5, 10)
+    ]
     return {
         "window": "训练截止之后至2023-12-31，仅验证区间",
         "grid": result,
         "experiments": 9,
-        "claim": "仅比较预警数量与冷却效果；有效性请看目标明确的模型评价",
+        "claim": "按决策后首个收盘建基准，观察随后十次收盘是否下跌至少 5%",
     }
 
 
@@ -218,9 +227,8 @@ def ablation_partitions(data):
 
 def text_ablation(lab, dataset_id=None):
     ds = dataset_id or lab.dataset()["id"]
-    frame, cols, _ = panel(lab, ds)
+    frame, cols, _ = panel(lab, ds, evidence_rows=False)
     frame.attrs = {}
-    # Local deterministic extraction, no LLM/news-by-news API spending.
     news = lab.rows(
         "SELECT day,COUNT(*) count,SUM(CASE WHEN title LIKE '%风险%' OR title LIKE '%下跌%' OR title LIKE '%加息%' OR title LIKE '%危机%' OR title LIKE '%通胀%' THEN 1 ELSE 0 END) risk FROM documents WHERE dataset_id=? AND kind='news' AND day IS NOT NULL GROUP BY day ORDER BY day",
         (ds,),
@@ -242,20 +250,12 @@ def text_ablation(lab, dataset_id=None):
     data["risk_share"] = (joined.risk / joined["count"]).to_numpy()
     spx = next(s for s in lab.series(ds) if s["name"] == "标普500")
     prices = pd.read_parquet(lab.root / spx["path"]).reset_index(drop=True)
-    labels = {}
-    for _, row in data.iterrows():
-        valid = prices[prices.available_date <= row.day]
-        if valid.empty:
-            continue
-        i = int(valid.index[-1])
-        future = prices.iloc[i + 1 : i + 11]
-        if len(future) == 10:
-            labels[row.day] = (
-                int(future.value.min() / prices.iloc[i].value - 1 <= -0.05),
-                future.available_date.iloc[-1],
-            )
-    data["target"] = [labels.get(d, (None, None))[0] for d in data.day]
-    data["target_known_at"] = [labels.get(d, (None, None))[1] for d in data.day]
+    from .validation import targets
+
+    t = targets(prices, data.day.to_numpy())
+    data = data.merge(t[["day", "known", "target"]], on="day").rename(
+        columns={"known": "target_known_at"}
+    )
     data = data[
         (data.day >= "2023-09-05")
         & data[["news_count", "risk_share", "target"]].notna().all(axis=1)

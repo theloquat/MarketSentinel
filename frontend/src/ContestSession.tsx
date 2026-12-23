@@ -1,3 +1,4 @@
+import { ChartCandlestick } from "lucide-react";
 import {
   createContext,
   useContext,
@@ -20,7 +21,7 @@ export default function ContestSession({ children }: { children: ReactNode }) {
       if (r.ok) setUser(await r.json());
       else if (r.status !== 401) setError("登录服务暂不可用，请检查运行状态。");
     } catch {
-      setError("无法连接实验室服务。");
+      setError("无法连接市场监测服务。");
     } finally {
       setChecking(false);
     }
@@ -42,6 +43,44 @@ export default function ContestSession({ children }: { children: ReactNode }) {
   if (!user)
     return (
       <div className="lab-login">
+        <div className="login-art" aria-hidden="true">
+          <div>
+            <span className="brand-icon">
+              <ChartCandlestick size={21} />
+            </span>{" "}
+            MarketSentinel
+          </div>
+          <h2>多资产市场状态监测</h2>
+          <p>市场脉动　 /　 风险传导　 /　 事件复盘</p>
+          <svg viewBox="0 0 520 230" fill="none">
+            {Array.from({ length: 35 }, (_, i) => (
+              <path
+                key={i}
+                stroke="#6de9cc"
+                strokeWidth=".9"
+                opacity={0.19 + i / 80}
+                d={
+                  "M0 " +
+                  (135 + i * 2) +
+                  " C80 " +
+                  (70 + i * 5) +
+                  " 105 " +
+                  (210 - i * 3) +
+                  " 180 " +
+                  (126 + i * 2) +
+                  " S266 " +
+                  (12 + i * 5) +
+                  " 326 " +
+                  (101 + i * 1.9) +
+                  " S421 " +
+                  (69 + i * 4) +
+                  " 520 " +
+                  (12 + i * 2)
+                }
+              />
+            ))}
+          </svg>
+        </div>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -68,7 +107,7 @@ export default function ContestSession({ children }: { children: ReactNode }) {
           }}
         >
           <h1>登录 MarketSentinel</h1>
-          <p>连接真实数据、模型、预警与研究证据。</p>
+          <p>使用团队账户进入历史行情研究工作区。</p>
           <label>
             用户名
             <input

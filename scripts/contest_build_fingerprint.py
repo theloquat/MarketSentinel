@@ -33,6 +33,7 @@ def fingerprint():
                 continue
             if path.suffix in {
                 ".py",
+                ".sql",
                 ".tsx",
                 ".ts",
                 ".css",

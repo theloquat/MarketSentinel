@@ -188,7 +188,7 @@ def test_tampered_model_rejected(lab):
 
 def test_api_validation_evidence_and_origin(lab):
     with TestClient(create_app(lab), client=("127.0.0.1", 50000)) as client:
-        assert client.get("/health").json()["llm_calls"] == 0
+        assert client.get("/health").json()["status"] == "ok"
         response = client.get("/api/lab/summary")
         assert response.status_code == 200
         sid = next(s["id"] for s in lab.series() if s["status"] == "ready")

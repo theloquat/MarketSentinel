@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS lab_meta(id VARCHAR(80) PRIMARY KEY, payload LONGTEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS stream_runs(id VARCHAR(40) PRIMARY KEY,payload LONGTEXT NOT NULL,status VARCHAR(30),sent BIGINT DEFAULT 0,processed BIGINT DEFAULT 0,error TEXT);
+CREATE TABLE IF NOT EXISTS day_features(run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT NOT NULL,PRIMARY KEY(run_id,day));
+CREATE TABLE IF NOT EXISTS feature_window_receipts(run_id VARCHAR(40),day VARCHAR(10),observations INT NOT NULL,PRIMARY KEY(run_id,day));
+CREATE TABLE IF NOT EXISTS replay_shards(run_id VARCHAR(40),shard INT,sent BIGINT NOT NULL,PRIMARY KEY(run_id,shard));
+CREATE TABLE IF NOT EXISTS stream_results(run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT NOT NULL,PRIMARY KEY(run_id,day));
+CREATE TABLE IF NOT EXISTS stream_alerts(id VARCHAR(64) PRIMARY KEY,run_id VARCHAR(40),day VARCHAR(10),payload LONGTEXT,disposition VARCHAR(20) DEFAULT 'open',note TEXT);
+CREATE TABLE IF NOT EXISTS outbox(id VARCHAR(100) PRIMARY KEY,topic VARCHAR(80),payload LONGTEXT,sent BOOLEAN DEFAULT FALSE);
+CREATE TABLE IF NOT EXISTS worker_offsets(worker VARCHAR(40),partition_id INT,last_offset BIGINT,PRIMARY KEY(worker,partition_id));
+CREATE TABLE IF NOT EXISTS replay_rejections(worker VARCHAR(40),partition_id INT,kafka_offset BIGINT,run_id VARCHAR(40),reason VARCHAR(300),payload_sample TEXT,PRIMARY KEY(worker,partition_id,kafka_offset));
+CREATE TABLE IF NOT EXISTS state_receipts(run_id VARCHAR(40),day VARCHAR(10),PRIMARY KEY(run_id,day));
+CREATE TABLE IF NOT EXISTS ch_outbox(id VARCHAR(100) PRIMARY KEY,table_name VARCHAR(20),payload LONGTEXT,sent BOOLEAN DEFAULT FALSE);
+CREATE TABLE IF NOT EXISTS worker_health(role VARCHAR(30) PRIMARY KEY,updated_at DATETIME(6));
+CREATE TABLE IF NOT EXISTS filter_states(run_id VARCHAR(40),day VARCHAR(10),payload TEXT,PRIMARY KEY(run_id,day));

@@ -57,7 +57,7 @@ def warning_metrics(probabilities, target, threshold=0.75, cooldown=5, days=None
             any(start <= i <= end for i in alerts) for start, end in episodes
         )
         / max(len(episodes), 1),
-        "target": "next 10 observed SPX closes drawdown >=5%; overlapping daily labels coalesced into episodes",
+        "target": "first close strictly after decision, then 10 closes with drop >=5%; overlapping daily labels coalesced into episodes",
         "caveat": "episode recall is overlap coverage, not independently validated early-warning lead time",
     }
 
@@ -73,7 +73,12 @@ def evaluate(lab, model_ids, validation_end="2023-12-31", test_start="2024-01-01
     if validation_end >= test_start:
         raise ValueError("验证和测试区间重叠")
     ds = cards[0]["dataset_id"]
-    frame, columns, _ = panel(lab, ds)
+    frame, columns, _ = panel(
+        lab,
+        ds,
+        since=min(c.get("history_start", "2020-01-01") for c in cards),
+        evidence_rows=False,
+    )
     frame.attrs = {}
     spx = next(s for s in lab.series(ds) if s["name"] == "标普500")
     prices = (
@@ -81,19 +86,11 @@ def evaluate(lab, model_ids, validation_end="2023-12-31", test_start="2024-01-01
         .sort_values("available_date")
         .reset_index(drop=True)
     )
-    targets = {}
-    target_known_at = {}
-    for _, r in frame.iterrows():
-        eligible = prices[prices.available_date <= r.day]
-        if eligible.empty:
-            continue
-        i = int(eligible.index[-1])
-        future = prices.iloc[i + 1 : i + 11]
-        if len(future) == 10:
-            target_known_at[r.day] = future.available_date.iloc[-1]
-            targets[r.day] = bool(
-                future.value.min() / prices.iloc[i].value - 1 <= -0.05
-            )
+    from .validation import targets as future_targets
+
+    outcome = future_targets(prices, frame.day.to_numpy())
+    targets = dict(zip(outcome.day, outcome.target))
+    target_known_at = dict(zip(outcome.day, outcome.known))
     spx_momentum = next(
         c
         for c, m in zip(columns, cards[0]["features"])
@@ -107,7 +104,11 @@ def evaluate(lab, model_ids, validation_end="2023-12-31", test_start="2024-01-01
     all_results = {}
     for card in cards:
         _, artifact = load(lab, card["id"])
-        rows = score_frame(artifact, frame, columns)
+        rows = score_frame(
+            artifact,
+            frame[frame.day >= artifact.get("history_start", "2020-01-01")],
+            columns,
+        )
         stages = {}
         for stage, mask in [
             ("validation", lambda d: card["train_end"] < d <= validation_end),
@@ -189,7 +190,7 @@ def evaluate(lab, model_ids, validation_end="2023-12-31", test_start="2024-01-01
     baseline["definition"] = (
         "SPX 20-observed-transition momentum <= -5% OR daily vol >= 2%; fixed before comparison, no tuning"
     )
-    scope = identity([ds, test_start, "SPX_future10_dd5_v1"])[:24]
+    scope = identity([ds, test_start, "SPX_market_clock_v2"])[:24]
     with lab.db() as c:
         c.execute(
             "CREATE TABLE IF NOT EXISTS test_exposures(scope TEXT PRIMARY KEY,count INTEGER)"
@@ -208,6 +209,7 @@ def evaluate(lab, model_ids, validation_end="2023-12-31", test_start="2024-01-01
     result = {
         "dataset_id": ds,
         "models": all_results,
+        "clock": "market-clock-v2",
         "fixed_price_rule_heldout": baseline,
         "validation_end": validation_end,
         "test_start": test_start,
@@ -223,7 +225,7 @@ def evaluate(lab, model_ids, validation_end="2023-12-31", test_start="2024-01-01
         ],
         "created_at": utcnow(),
     }
-    rid = identity([ds, model_ids, validation_end, test_start])[:24]
+    rid = identity([ds, model_ids, validation_end, test_start, "market-clock-v2"])[:24]
     result["id"] = rid
     path = lab.root / "reports" / ("evaluation-" + rid + ".json")
     path.write_text(canonical(result))

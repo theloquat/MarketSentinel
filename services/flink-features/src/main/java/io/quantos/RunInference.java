@@ -130,7 +130,7 @@ public final class RunInference extends KeyedProcessFunction<String, String, Str
     }
     if (valid
         && advanced
-        && day.compareTo("2020-01-01") >= 0
+        && day.compareTo(artifact.path("history_start").asText("2020-01-01")) >= 0
         && day.compareTo(spec.path("end").asText()) <= 0
         && (scorer.hmm || day.compareTo(spec.path("start").asText()) >= 0)) {
       double[] values = new double[artifact.path("columns").size()];

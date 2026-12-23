@@ -57,8 +57,9 @@ export function ModelWorkbench({
   role: string;
 }) {
   const [method, setMethod] = useState("hmm"),
-    [reduction, setReduction] = useState("pca95"),
+    [reduction, setReduction] = useState("grouped"),
     [components, setComponents] = useState(3),
+    [since, setSince] = useState("2006-01-01"),
     [trainEnd, setTrainEnd] = useState("2022-12-31"),
     [selected, setSelected] = useState<string[]>([]),
     [feature, setFeature] = useState<Data | null>(null),
@@ -109,8 +110,17 @@ export function ModelWorkbench({
               onChange={(e) => setReduction(e.target.value)}
             >
               <option value="pca95">PCA · 保留95%训练方差</option>
+              <option value="grouped">金融分组 · 合并美股同类信号</option>
               <option value="none">原始特征</option>
             </select>
+          </label>
+          <label>
+            训练起点
+            <input
+              type="date"
+              value={since}
+              onChange={(e) => setSince(e.target.value)}
+            />
           </label>
           <label>
             训练截止
@@ -131,6 +141,7 @@ export function ModelWorkbench({
                 components,
                 reduction,
                 train_end: trainEnd,
+                history_start: since,
               });
               setMessage(
                 "训练已排队：" + r.task_id + "；可在总览查看任务结果。",
@@ -174,7 +185,8 @@ export function ModelWorkbench({
               </h3>
               <code>{m.id}</code>
               <p>
-                训练截止 {m.train_end} · {m.reduction || "none"}
+                {m.train_start} 至 {m.train_end} · {m.train_rows} 期 ·{" "}
+                {m.reduction || "none"}
               </p>
               <button
                 onClick={() =>
@@ -213,8 +225,35 @@ export function ModelWorkbench({
         <button onClick={() => a.run(load)}>刷新评价</button>
         {feature && (
           <details open>
-            <summary>特征定义 / PCA</summary>
-            <Json value={feature} />
+            <summary>特征定义与投影 · {feature.version}</summary>
+            <div className="ms-card">
+              <div className="ms-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>资产</th>
+                      <th>特征</th>
+                      <th>单位</th>
+                      <th>计算方法</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {feature.items?.map((v: Data) => (
+                      <tr key={v.key}>
+                        <td>{v.name}</td>
+                        <td>{v.measure}</td>
+                        <td>{v.unit}</td>
+                        <td>{v.definition}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <details>
+                <summary>投影参数与字段标识</summary>
+                <Json value={feature.projection} />
+              </details>
+            </div>
           </details>
         )}
         {analyses.map((r, i) => (
@@ -261,13 +300,9 @@ export function ResearchWorkbench({
   }, []);
   return (
     <>
-      <AgentPlanner call={call} role={role} reload={load} />
       <section className="lab-panel">
-        <h2>提出假设 → 批准 → 工具验证 → 人工复核</h2>
-        <p>
-          每项研究保留输入、版本、结果和反证。工具不会下单，也不会自动花费模型
-          API 费用。
-        </p>
+        <h2>研究实验</h2>
+        <p>每次实验固定数据版本，记录假设、参数、结果与复核意见。</p>
         <div className="lab-tool-grid">
           <label>
             研究工具
@@ -394,6 +429,47 @@ export function ResearchWorkbench({
                 </button>
               )}
             </div>
+            {r.result?.result?.grid && (
+              <div className="ms-card">
+                <p>
+                  {r.result.result.window} · {r.result.result.claim}
+                </p>
+                <div className="ms-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        {[
+                          "概率阈值",
+                          "冷却天数",
+                          "提醒",
+                          "事件命中",
+                          "误报",
+                          "重复提醒",
+                          "提前期中位数",
+                        ].map((s) => (
+                          <th key={s}>{s}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {r.result.result.grid.map((x: Data) => (
+                        <tr key={x.threshold + "-" + x.cooldown}>
+                          <td>{x.threshold}</td>
+                          <td>{x.cooldown}</td>
+                          <td>{x.alerts}</td>
+                          <td>
+                            {x.hits} / {x.events}
+                          </td>
+                          <td>{x.false}</td>
+                          <td>{x.duplicates}</td>
+                          <td>{x.median_lead ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
             <details>
               <summary>输入与结果证据</summary>
               <Json value={{ input: r.spec, result: r.result }} />
@@ -632,163 +708,6 @@ export function PdfWorkbench({ call, role }: { call: Call; role: string }) {
   );
 }
 
-function AgentPlanner({
-  call,
-  role,
-  reload,
-}: {
-  call: Call;
-  role: string;
-  reload: () => Promise<void>;
-}) {
-  const [config, setConfig] = useState<Data | null>(null),
-    [question, setQuestion] = useState(
-      "检查2020年3月市场压力变化，并列出能否支持该判断的证据与反证。",
-    ),
-    [message, setMessage] = useState("");
-  const a = useAction();
-  useEffect(() => {
-    if (role === "admin")
-      call("/admin/llm")
-        .then(setConfig)
-        .catch((e) =>
-          a.run(async () => {
-            throw e;
-          }),
-        );
-  }, [role]);
-  return (
-    <section className="lab-panel">
-      <h2>Agent 研究规划</h2>
-      <p>
-        仅主动点击会调用一次模型。规划结果进入待批准队列，模型无法执行任意代码或下单。每日调用和
-        token 预留预算在发出请求前扣记，失败也不自动重试。
-      </p>
-      {role === "admin" && config && (
-        <details>
-          <summary>
-            模型连接与预算 · {config.configured ? "已配置" : "尚未配置"} · 今日{" "}
-            {config.calls_today} 次
-          </summary>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              a.run(async () => {
-                setConfig(
-                  await call("/admin/llm", {
-                    base_url: f.get("base_url"),
-                    model: f.get("model"),
-                    api_key: f.get("api_key"),
-                    max_calls_per_day: Number(f.get("max_calls_per_day")),
-                    token_budget_per_day: Number(f.get("token_budget_per_day")),
-                    token_parameter: f.get("token_parameter"),
-                  }),
-                );
-                setMessage("配置已保存，尚未调用模型。");
-              });
-            }}
-          >
-            <div className="lab-tool-grid">
-              <label>
-                API 根地址
-                <input
-                  name="base_url"
-                  type="url"
-                  defaultValue={config.base_url}
-                  required
-                />
-              </label>
-              <label>
-                模型名称
-                <input name="model" defaultValue={config.model} required />
-              </label>
-              <label>
-                API Key
-                <input
-                  name="api_key"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder={
-                    config.configured ? "留空保留原密钥" : "填写服务商密钥"
-                  }
-                />
-              </label>
-              <label>
-                每日最多调用
-                <input
-                  name="max_calls_per_day"
-                  type="number"
-                  min={1}
-                  max={10}
-                  defaultValue={config.max_calls_per_day}
-                />
-              </label>
-              <label>
-                每日 token 预留预算
-                <input
-                  name="token_budget_per_day"
-                  type="number"
-                  min={1000}
-                  max={100000}
-                  defaultValue={config.token_budget_per_day}
-                />
-              </label>
-              <label>
-                输出参数
-                <select
-                  name="token_parameter"
-                  defaultValue={config.token_parameter}
-                >
-                  <option value="max_tokens">max_tokens（DeepSeek）</option>
-                  <option value="max_completion_tokens">
-                    max_completion_tokens
-                  </option>
-                </select>
-              </label>
-            </div>
-            <button disabled={a.busy}>保存配置（不调用）</button>
-          </form>
-          <Json
-            value={{
-              reserved_tokens_today: config.reserved_tokens_today,
-              history: config.history,
-            }}
-          />
-        </details>
-      )}
-      <label>
-        让 Agent 规划一个可检验的问题
-        <textarea
-          rows={3}
-          value={question}
-          maxLength={1500}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-      </label>
-      <button
-        className="lab-button"
-        disabled={role === "viewer" || a.busy}
-        onClick={() =>
-          a.run(async () => {
-            const r = await call("/agent/plan", { question });
-            setMessage(
-              "规划已排队：" +
-                r.task_id +
-                "。任务完成后会出现在研究队列；请查看总览任务结果。",
-            );
-            await reload();
-          })
-        }
-      >
-        调用模型规划一次
-      </button>
-      <Feedback {...a} />
-      {message && <p role="status">{message}</p>}
-    </section>
-  );
-}
-
 function EvaluationCard({ report }: { report: Data }) {
   const rows = Object.entries(report.models || {})
     .map(([id, m]: [string, any]) => ({
@@ -809,8 +728,9 @@ function EvaluationCard({ report }: { report: Data }) {
           : "本次记录为首次检验。"}
       </p>
       <p>
-        目标：未来十次标普收盘中至少出现一次相对当前收盘下跌
-        5%。这不是状态真值，也不是盈利证明。
+        {report.clock === "market-clock-v2"
+          ? "以决策日后首个标普收盘为基准，随后十次收盘至少一次下跌 5%。"
+          : "按历史到达顺序，后续十次标普收盘至少一次相对当前收盘下跌 5%。"}
       </p>
       <div className="lab-table-wrap">
         <table>

@@ -35,7 +35,8 @@ class Candidate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     method: str = Field(default="hmm", pattern="^(gmm|hmm)$")
     components: int = Field(default=3, ge=2, le=4)
-    reduction: str = Field(default="pca95", pattern="^(none|pca95)$")
+    reduction: str = Field(default="pca95", pattern="^(none|pca95|grouped)$")
+    history_start: date = date(2020, 1, 1)
     train_end: date = date(2022, 12, 31)
 
 
@@ -163,7 +164,11 @@ def install(app, lab, summary, task):
             # Use one Redis connection for SET and WAITAOF. Acknowledge
             # logout only after the local append-only log is durable.
             with cache().pipeline(transaction=False) as pipe:
-                pipe.set("quantos:revoked:" + c["jti"], "1", ex=max(1, int(c["exp"] - time.time())))
+                pipe.set(
+                    "quantos:revoked:" + c["jti"],
+                    "1",
+                    ex=max(1, int(c["exp"] - time.time())),
+                )
                 pipe.execute_command("WAITAOF", 1, 0, 2000)
                 _, (local, _) = pipe.execute()
             if local != 1:
@@ -175,6 +180,13 @@ def install(app, lab, summary, task):
     def candidate(body: Candidate):
         from .modeling import fit_candidate
 
+        if (
+            not date(1970, 1, 1)
+            <= body.history_start
+            < body.train_end
+            <= date(2100, 1, 1)
+        ):
+            raise ValueError("请核对训练日期区间")
         ds = lab.dataset()["id"]
         return task(
             "train_" + body.method,
@@ -185,6 +197,7 @@ def install(app, lab, summary, task):
                 body.method,
                 body.components,
                 body.reduction,
+                body.history_start.isoformat(),
             ),
         )
 
@@ -199,7 +212,9 @@ def install(app, lab, summary, task):
         return {
             "items": [
                 json.loads(r["payload"])
-                for r in lab.rows("SELECT * FROM analyses ORDER BY rowid DESC LIMIT 50")
+                for r in lab.rows(
+                    "SELECT * FROM analyses WHERE kind='model_evaluation' ORDER BY rowid DESC LIMIT 50"
+                )
             ]
         }
 
@@ -361,7 +376,9 @@ def install(app, lab, summary, task):
         sha = hashlib.sha256(data).hexdigest()
         path = lab.root / "raw" / ("pdf-" + sha + ".pdf")
         ds = lab.dataset()["id"]
-        with tempfile.TemporaryDirectory(dir=path.parent, prefix="pdf-parse-") as directory:
+        with tempfile.TemporaryDirectory(
+            dir=path.parent, prefix="pdf-parse-"
+        ) as directory:
             candidate = Path(directory) / "source.pdf"
             candidate.write_bytes(data)
             try:
@@ -483,46 +500,6 @@ def install(app, lab, summary, task):
         if not path.is_file() or path.is_symlink():
             raise HTTPException(404, "报告不存在")
         return FileResponse(path, media_type="application/json", filename=name)
-
-    @app.get("/api/lab/admin/llm")
-    def llm_config(request: Request):
-        require_role(request, "admin")
-        from .agent import public_config
-
-        return public_config(lab)
-
-    @app.post("/api/lab/admin/llm")
-    async def llm_save(request: Request):
-        require_role(request, "admin")
-        body = await request.json()
-        fields = {
-            "base_url",
-            "model",
-            "api_key",
-            "max_calls_per_day",
-            "token_parameter",
-            "token_budget_per_day",
-        }
-        if not isinstance(body, dict) or set(body) - fields:
-            raise ValueError("模型配置包含未知字段")
-        from .agent import save_config
-
-        return await run_in_threadpool(save_config, lab, body)
-
-    @app.post("/api/lab/agent/plan", status_code=202)
-    async def agent_plan(request: Request):
-        actor = require_role(request, "researcher")["sub"]
-        body = await request.json()
-        if (
-            not isinstance(body, dict)
-            or set(body) != {"question"}
-            or not isinstance(body["question"], str)
-            or not 3 <= len(body["question"]) <= 1500
-        ):
-            raise ValueError("请输入3至1500字的研究问题")
-        from .agent import plan
-
-        return task("llm_plan", lambda: plan(lab, body["question"], actor))
 
     from .graphql_api import router
 

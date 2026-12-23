@@ -1,25 +1,85 @@
 #!/usr/bin/env python3
-"""Reproducible local official-data analyses, no paid API requests."""
+"""Run the six local analysis tools in an isolated copy of the imported lab."""
+
+import argparse
 import json
+import sqlite3
 import sys
-import time
+import tempfile
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'backend'))
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from marketlab.storage import Lab
-from marketlab.research import create,execute
+from marketlab.research import create, execute
+from marketlab.models import load_for_replay
 from marketlab.contracts import utcnow
 
-l=Lab();out={'created_at':utcnow(),'items':[],'llm_calls':0}
-for tool in ['quality_audit','event_evidence','feature_ablation','macro_lag_sensitivity','warning_sweep']:
-    spec={'tool':tool,'hypothesis':{'quality_audit':'核对来源、缺口与可得性，缺失项不得伪造。','event_evidence':'复核2020年3月压力变化是否有跨资产支持，并保留事件后的反证。','feature_ablation':'在同样的行、时间窗和分类器下比较价格与条件性文本，检验是否存在可复现增益。','macro_lag_sensitivity':'检验匿名序列在7/30/60日假设滞后下的敏感性，不解释匿名指标身份。','warning_sweep':'在验证区间比较预警数量和冷却规则，不据测试区间调参。'}[tool],'day':'2020-03-16','model_ids':['f7817b51d0d3aa6d431a2adb']}
-    rid=create(l,'acceptance-local',spec);l.execute("UPDATE research SET status='approved' WHERE id=?",(rid,))
-    started=time.monotonic()
-    try:
-        r=execute(l,rid,'acceptance-local')
-        out['items'].append({'id':rid,'tool':tool,'status':'review','seconds':time.monotonic()-started,'result':r['result']})
-        print(tool,'completed',flush=True)
-    except Exception as exc:
-        out['items'].append({'id':rid,'tool':tool,'status':'failed','error':str(exc)})
-        print(tool,'failed:',str(exc),flush=True)
-path=Path('docs/contest/research-checks-20261106.json');path.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
-print('Saved',path)
+QUESTIONS = {
+    "quality_audit": "核对来源、缺口与可得性。",
+    "event_evidence": "核查四月跨市场冲击发生前后的真实观测和文本。",
+    "feature_ablation": "在同一时间窗比较价格与文本的条件性增益。",
+    "macro_lag_sensitivity": "检验匿名序列对 7、30、60 日可用滞后的敏感性。",
+    "warning_sweep": "在验证区间比较提醒、事件命中和冷却规则。",
+    "model_compare": "核查冻结模型的时间留出评价。",
+}
+
+
+def run(lab, model_id):
+    ds = lab.dataset()["id"]
+    if not model_id:
+        ids = lab.rows(
+            """SELECT id FROM models WHERE json_extract(card,'$.dataset_id')=?
+                    AND json_extract(card,'$.train_end') < '2023-01-01'
+                    AND coalesce(json_extract(card,'$.converged'),1)
+                    ORDER BY rowid DESC LIMIT 1""",
+            (ds,),
+        )
+        if not ids:
+            raise ValueError("请先导入数据并训练截至 2022 年的模型")
+        model_id = ids[0]["id"]
+    card, _ = load_for_replay(lab, model_id)
+    if card["dataset_id"] != ds:
+        raise ValueError("所选模型与数据集不一致")
+    out = {"created_at": utcnow(), "dataset": ds, "model": model_id, "items": []}
+    for tool, hypothesis in QUESTIONS.items():
+        spec = {
+            "tool": tool,
+            "hypothesis": hypothesis,
+            "day": "2025-04-06",
+            "model_ids": [model_id],
+        }
+        rid = create(lab, "acceptance-local", spec)
+        lab.execute("UPDATE research SET status='approved' WHERE id=?", (rid,))
+        record = execute(lab, rid, "acceptance-local")
+        out["items"].append({"tool": tool, "result": record["result"]})
+        print(tool, "completed", flush=True)
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model-id")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    src = Lab()
+    with tempfile.TemporaryDirectory() as tmp:
+        # The workflow and analysis writes must not pollute a real research queue.
+        with (
+            src.db() as original,
+            sqlite3.connect(str(Path(tmp) / "lab.sqlite")) as target,
+        ):
+            original.backup(target)
+        lab = Lab(tmp)
+        for name in ("lake", "models"):
+            (lab.root / name).rmdir()
+            (lab.root / name).symlink_to(src.root / name, target_is_directory=True)
+        result = run(lab, args.model_id)
+    path = args.output or src.root / "reports/research-checks.json"
+    path.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    )
+    print("Saved", path)
+
+
+if __name__ == "__main__":
+    main()
